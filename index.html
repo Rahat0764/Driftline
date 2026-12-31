@@ -322,7 +322,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v15 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v16 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -1393,26 +1393,32 @@ function makeCode(){
   for(let i=0;i<6;i++) c+=chars[Math.random()*chars.length|0];
   return c;
 }
-function mqTopic(kind){ return 'mvc1/'+Net.code.toLowerCase()+'/'+kind; }
+function mqTopic(kind){ return 'mvc1-'+Net.code.toLowerCase()+'-'+kind; }
+const seenMsgs=new Set();
 function mqPublish(kind,msg){
-  try{ Net.mq?.publish(mqTopic(kind),JSON.stringify({from:Net.myPeerId,msg}),{qos:0}); }catch(e){}
+  const env={from:Net.myPeerId,uid:Math.random().toString(36).slice(2)+Date.now().toString(36),msg};
+  fetch('https://ntfy.sh/'+mqTopic(kind),{method:'POST',body:JSON.stringify(env),keepalive:true})
+    .catch(()=>{});
 }
 function mqConnect(onReady){
-  Net.mq=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
-    clientId:'mvc-'+Math.random().toString(36).slice(2,12),
-    clean:true, connectTimeout:8000, reconnectPeriod:2000, keepalive:30,
-  });
-  Net.mq.on('connect',()=>{ Net.connected=true; onReady&&onReady(); });
-  Net.mq.on('error',()=>toast('Connection problem — check internet'));
-  Net.mq.on('message',(topic,payload)=>{
-    let env; try{ env=JSON.parse(payload.toString()); }catch(e){ return; }
+  const kind=Net.mode==='host'?'h':'a';
+  try{ Net.mq?.close(); }catch(e){}
+  Net.mq=new EventSource('https://ntfy.sh/'+mqTopic(kind)+'/sse');
+  Net.mq.onopen=()=>{ if(!Net.connected){ Net.connected=true; onReady&&onReady(); } };
+  Net.mq.onmessage=e=>{
+    let outer; try{ outer=JSON.parse(e.data); }catch(err){ return; }
+    if(!outer||outer.event!=='message'||!outer.message) return;
+    let env; try{ env=JSON.parse(outer.message); }catch(err){ return; }
     if(!env||env.from===Net.myPeerId) return;
-    if(Net.mode==='host'&&topic===mqTopic('h')) hostOnGuest(env.from,env.msg);
-    else if(Net.mode==='guest'&&topic===mqTopic('a')){
+    if(env.uid){ if(seenMsgs.has(env.uid)) return; seenMsgs.add(env.uid);
+      if(seenMsgs.size>600) seenMsgs.clear(); }
+    if(Net.mode==='host') hostOnGuest(env.from,env.msg);
+    else if(Net.mode==='guest'){
       if(env.msg.except&&env.msg.except===Net.myPeerId) return;
       guestOnData(env.msg);
     }
-  });
+  };
+  Net.mq.onerror=()=>{ /* EventSource auto-reconnects */ };
 }
 function voicePeer(){
   try{
@@ -1427,7 +1433,7 @@ function netReset(){
   if(Net.mq){
     if(Net.mode==='host') mqPublish('a',{type:'hostbye'});
     else if(Net.mode==='guest') mqPublish('h',{type:'bye'});
-    try{ Net.mq.end(true); }catch(e){}
+    try{ Net.mq.close(); }catch(e){}
   }
   clearInterval(Net.heartbeat);
   try{ Net.peer?.destroy(); }catch(e){}
@@ -1441,7 +1447,6 @@ function createRoom(){
   Net.players=[{peerId:Net.myPeerId,name:myDisplayName(),car:G.myCar}];
   voicePeer();
   mqConnect(()=>{
-    Net.mq.subscribe(mqTopic('h'));
     toast('Room created — share the code!');
     broadcastPlayers();
   });
@@ -1459,7 +1464,6 @@ function joinRoom(code){
   voicePeer();
   showLobby(); toast('Connecting to room '+code+'…');
   mqConnect(()=>{
-    Net.mq.subscribe(mqTopic('a'));
     const hello=()=>mqPublish('h',{type:'hello',name:myDisplayName(),car:G.myCar});
     hello();
     let tries=0;
@@ -1535,7 +1539,7 @@ function hostStartRace(){
 }
 function sendMyState(now){
   if(Net.mode==='off'||!G.local) return;
-  if(now-Net.lastSent<66) return;               // ~15 Hz
+  if(now-Net.lastSent<110) return;              // ~9 Hz over HTTPS relay
   Net.lastSent=now;
   const r=G.local;
   const state={x:+r.pos.x.toFixed(2),z:+r.pos.z.toFixed(2),h:+r.heading.toFixed(3),
