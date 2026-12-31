@@ -322,7 +322,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v14 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v15 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -390,6 +390,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
 </script>
@@ -1377,8 +1378,7 @@ function updateHUD(){
 const Net={
   mode:'off',           // off | host | guest
   peer:null, myPeerId:null, code:null,
-  hostConn:null,        // guest -> host connection
-  conns:new Map(),      // host: peerId -> conn ; guest: only host
+  mq:null, connected:false, heartbeat:null,
   players:[],           // [{peerId,name,car}]
   voiceOn:false, micStream:null, calls:new Map(),
   lastSent:0,
@@ -1393,27 +1393,60 @@ function makeCode(){
   for(let i=0;i<6;i++) c+=chars[Math.random()*chars.length|0];
   return c;
 }
+function mqTopic(kind){ return 'mvc1/'+Net.code.toLowerCase()+'/'+kind; }
+function mqPublish(kind,msg){
+  try{ Net.mq?.publish(mqTopic(kind),JSON.stringify({from:Net.myPeerId,msg}),{qos:0}); }catch(e){}
+}
+function mqConnect(onReady){
+  Net.mq=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
+    clientId:'mvc-'+Math.random().toString(36).slice(2,12),
+    clean:true, connectTimeout:8000, reconnectPeriod:2000, keepalive:30,
+  });
+  Net.mq.on('connect',()=>{ Net.connected=true; onReady&&onReady(); });
+  Net.mq.on('error',()=>toast('Connection problem — check internet'));
+  Net.mq.on('message',(topic,payload)=>{
+    let env; try{ env=JSON.parse(payload.toString()); }catch(e){ return; }
+    if(!env||env.from===Net.myPeerId) return;
+    if(Net.mode==='host'&&topic===mqTopic('h')) hostOnGuest(env.from,env.msg);
+    else if(Net.mode==='guest'&&topic===mqTopic('a')){
+      if(env.msg.except&&env.msg.except===Net.myPeerId) return;
+      guestOnData(env.msg);
+    }
+  });
+}
+function voicePeer(){
+  try{
+    Net.peer=new Peer(Net.myPeerId,{debug:0,config:ICE});
+    Net.peer.on('call',call=>answerCall(call));
+    Net.peer.on('disconnected',()=>{ try{ Net.peer.reconnect(); }catch(e){} });
+    Net.peer.on('error',()=>{});
+  }catch(e){}
+}
 function netReset(){
   stopVoice();
+  if(Net.mq){
+    if(Net.mode==='host') mqPublish('a',{type:'hostbye'});
+    else if(Net.mode==='guest') mqPublish('h',{type:'bye'});
+    try{ Net.mq.end(true); }catch(e){}
+  }
+  clearInterval(Net.heartbeat);
   try{ Net.peer?.destroy(); }catch(e){}
-  Net.mode='off'; Net.peer=null; Net.myPeerId=null; Net.code=null;
-  Net.hostConn=null; Net.conns.clear(); Net.players=[];
+  Net.mode='off'; Net.peer=null; Net.mq=null; Net.connected=false;
+  Net.myPeerId=null; Net.code=null; Net.players=[];
 }
 function createRoom(){
   netReset();
   Net.mode='host'; Net.code=makeCode();
-  const id=roomPeerId(Net.code);
-  Net.peer=new Peer(id,{debug:0,config:ICE});
-  Net.myPeerId=id;
-  Net.players=[{peerId:id,name:myDisplayName(),car:G.myCar}];
-  Net.peer.on('open',()=>{ showLobby(); toast('Room created — share the code!'); });
-  Net.peer.on('disconnected',()=>{ try{ Net.peer.reconnect(); }catch(e){} });
-  Net.peer.on('connection',conn=>hostAccept(conn));
-  Net.peer.on('call',call=>answerCall(call));
-  Net.peer.on('error',err=>{
-    if(err.type==='unavailable-id'){ createRoom(); return; } // code clash, retry
-    toast('Connection problem: '+err.type);
+  Net.myPeerId='mvc-'+Net.code.toLowerCase()+'-'+Math.random().toString(36).slice(2,7);
+  Net.players=[{peerId:Net.myPeerId,name:myDisplayName(),car:G.myCar}];
+  voicePeer();
+  mqConnect(()=>{
+    Net.mq.subscribe(mqTopic('h'));
+    toast('Room created — share the code!');
+    broadcastPlayers();
   });
+  clearInterval(Net.heartbeat);
+  Net.heartbeat=setInterval(()=>{ if(Net.mode==='host'&&G.mode==='lobby') broadcastPlayers(); },4000);
   showLobby();
 }
 function joinRoom(code){
@@ -1421,85 +1454,56 @@ function joinRoom(code){
   if(code.length<4){ toast('Enter the 6-letter room code'); return; }
   netReset();
   Net.mode='guest'; Net.code=code;
-  Net.players=[{peerId:'me',name:myDisplayName(),car:G.myCar}];
+  Net.myPeerId='mvc-g-'+Math.random().toString(36).slice(2,10);
+  Net.players=[{peerId:Net.myPeerId,name:myDisplayName(),car:G.myCar}];
+  voicePeer();
   showLobby(); toast('Connecting to room '+code+'…');
-  Net.peer=new Peer({debug:0,config:ICE});
-  let tries=0;
-  const tryConnect=()=>{
-    tries++;
-    const conn=Net.peer.connect(roomPeerId(code),{reliable:true});
-    Net.hostConn=conn;
-    let opened=false;
-    conn.on('open',()=>{
-      opened=true;
-      const hello=()=>{ try{ conn.send({type:'hello',name:myDisplayName(),car:G.myCar}); }catch(e){} };
+  mqConnect(()=>{
+    Net.mq.subscribe(mqTopic('a'));
+    const hello=()=>mqPublish('h',{type:'hello',name:myDisplayName(),car:G.myCar});
+    hello();
+    let tries=0;
+    const t=setInterval(()=>{
+      if(Net.mode!=='guest'||Net.players.length>1){ clearInterval(t); return; }
+      if(++tries>14){ clearInterval(t);
+        toast('Could not connect — host must keep the room open, check code & internet'); return; }
       hello();
-      let helloTries=0;
-      const helloTimer=setInterval(()=>{
-        if(Net.players.length>1||++helloTries>8){ clearInterval(helloTimer); return; }
-        hello();
-      },1500);
-      showLobby();
-    });
-    conn.on('data',msg=>guestOnData(msg));
-    conn.on('close',()=>{
-      if(opened&&(G.mode==='lobby'||G.mode==='racing'||G.mode==='countdown')){
-        toast('Host left the room'); leaveToMenu();
-      }
-    });
-    setTimeout(()=>{
-      if(opened||Net.mode!=='guest') return;
-      if(tries<4){ toast('Retrying connection ('+tries+'/4)…'); tryConnect(); }
-      else toast('Could not connect — host must keep the room open, check code & internet');
-    },6000);
-  };
-  Net.peer.on('open',myId=>{ Net.myPeerId=myId; tryConnect(); });
-  Net.peer.on('call',call=>answerCall(call));
-  Net.peer.on('error',err=>{
-    if(err.type==='peer-unavailable'){ if(tries>=4) toast('Room not found — host must keep the room open'); }
-    else toast('Connection problem: '+err.type);
+    },1500);
   });
 }
-function hostAccept(conn){
-  conn.on('open',()=>{
-    Net.conns.set(conn.peer,conn);
-  });
-  conn.on('data',msg=>{
-    if(msg.type==='hello'){
-      if(Net.players.some(p=>p.peerId===conn.peer)){ broadcastPlayers(); return; }
-      if(Net.players.length>=8){ conn.send({type:'full'}); setTimeout(()=>conn.close(),400); return; }
-      Net.players.push({peerId:conn.peer,name:String(msg.name||'Racer').slice(0,16),
-        car:msg.car==='LEC'?'LEC':'VER'});
-      broadcastPlayers();
-      addChat(null,msg.name+' joined the room',true);
-      Net.broadcast({type:'chat',name:null,text:msg.name+' joined the room',sys:true},conn.peer);
-      if(Net.voiceOn) callPeer(conn.peer);
-      refreshLobby();
-    }else if(msg.type==='chat'){
-      const p=Net.players.find(p=>p.peerId===conn.peer);
-      addChat(p?.name||'Racer',msg.text);
-      Net.broadcast({type:'chat',name:p?.name||'Racer',text:msg.text},conn.peer);
-    }else if(msg.type==='state'){
-      applyRemoteState(conn.peer,msg);
-      Net.broadcast({type:'state',from:conn.peer,...msg.state},conn.peer);
-    }else if(msg.type==='finish'){
-      applyRemoteFinish(conn.peer,msg.time);
-      Net.broadcast({type:'finish',from:conn.peer,time:msg.time},conn.peer);
-    }
-  });
-  conn.on('close',()=>{
-    const p=Net.players.find(p=>p.peerId===conn.peer);
-    Net.conns.delete(conn.peer);
-    Net.players=Net.players.filter(p=>p.peerId!==conn.peer);
+function hostOnGuest(from,msg){
+  if(!msg) return;
+  if(msg.type==='hello'){
+    if(Net.players.some(p=>p.peerId===from)){ broadcastPlayers(); return; }
+    if(Net.players.length>=8){ Net.broadcast({type:'full',to:from}); return; }
+    Net.players.push({peerId:from,name:String(msg.name||'Racer').slice(0,16),
+      car:msg.car==='LEC'?'LEC':'VER'});
+    broadcastPlayers();
+    addChat(null,msg.name+' joined the room',true);
+    Net.broadcast({type:'chat',name:null,text:msg.name+' joined the room',sys:true},from);
+    if(Net.voiceOn) callPeer(from);
+    refreshLobby();
+  }else if(msg.type==='bye'){
+    const p=Net.players.find(p=>p.peerId===from);
+    Net.players=Net.players.filter(p=>p.peerId!==from);
     if(p){ addChat(null,p.name+' left',true);
       Net.broadcast({type:'chat',name:null,text:p.name+' left',sys:true}); }
     broadcastPlayers(); refreshLobby();
-    const r=G.racers.find(r=>r.peerId===conn.peer);
-    if(r) toast(''+r.name+' disconnected');
-  });
+  }else if(msg.type==='chat'){
+    const p=Net.players.find(p=>p.peerId===from);
+    addChat(p?.name||'Racer',msg.text);
+    Net.broadcast({type:'chat',name:p?.name||'Racer',text:msg.text},from);
+  }else if(msg.type==='state'){
+    applyRemoteState(from,msg);
+    Net.broadcast({type:'state',from,state:msg.state},from);
+  }else if(msg.type==='finish'){
+    applyRemoteFinish(from,msg.time);
+    Net.broadcast({type:'finish',from,time:msg.time},from);
+  }
 }
 function guestOnData(msg){
-  if(msg.type==='players'){ Net.players=msg.players; refreshLobby(); }
+  if(msg.type==='players'){ const was=Net.players.length; Net.players=msg.players; refreshLobby();
+    if(was<=1&&Net.players.length>1) toast('Connected — you are in the room'); }
   else if(msg.type==='chat'){ addChat(msg.name,msg.text,msg.sys); }
   else if(msg.type==='start'){
     hideAllOverlays(); setupMultiRace(msg.players,msg.laps);
@@ -1507,19 +1511,17 @@ function guestOnData(msg){
   }
   else if(msg.type==='state'){ applyRemoteState(msg.from,msg); }
   else if(msg.type==='finish'){ applyRemoteFinish(msg.from,msg.time); }
-  else if(msg.type==='full'){ toast('Room is full (8 racers)'); leaveToMenu(); }
+  else if(msg.type==='full'){ if(msg.to===Net.myPeerId){ toast('Room is full (8 racers)'); leaveToMenu(); } }
+  else if(msg.type==='hostbye'){ toast('Host left the room'); leaveToMenu(); }
   else if(msg.type==='results'){ /* host finished; local results already shown on own finish */ }
 }
 Net.broadcast=function(msg,exceptPeerId=null){
   if(Net.mode!=='host') return;
-  for(const [pid,conn] of Net.conns){
-    if(pid===exceptPeerId) continue;
-    try{ conn.send(msg); }catch(e){}
-  }
+  mqPublish('a',exceptPeerId?{...msg,except:exceptPeerId}:msg);
 };
 function netSend(msg){
   if(Net.mode==='host') Net.broadcast(msg);
-  else if(Net.mode==='guest'&&Net.hostConn?.open) Net.hostConn.send(msg);
+  else if(Net.mode==='guest') mqPublish('h',msg);
 }
 function broadcastPlayers(){
   Net.broadcast({type:'players',players:Net.players});
@@ -1540,7 +1542,7 @@ function sendMyState(now){
     vx:+r.vel.x.toFixed(2),vz:+r.vel.y.toFixed(2),lap:r.lap,prog:r.totalProgress,
     kmh:Math.round(r.speedKmh),drift:r.drifting,drs:r.drsOpen,t:G.raceTime};
   if(Net.mode==='host') Net.broadcast({type:'state',from:Net.myPeerId,state});
-  else if(Net.hostConn?.open) Net.hostConn.send({type:'state',state});
+  else if(Net.mode==='guest') mqPublish('h',{type:'state',state});
 }
 function applyRemoteState(peerId,msg){
   const r=G.racers.find(r=>r.peerId===peerId);
@@ -1661,7 +1663,7 @@ $('chatForm').addEventListener('submit',e=>{
   $('chatInput').value='';
   addChat(myDisplayName(),text);
   if(Net.mode==='host') Net.broadcast({type:'chat',name:myDisplayName(),text});
-  else if(Net.mode==='guest'&&Net.hostConn?.open) Net.hostConn.send({type:'chat',text});
+  else if(Net.mode==='guest') mqPublish('h',{type:'chat',text});
   else addChat(null,'Single player — create a room to chat with friends.',true);
 });
 
