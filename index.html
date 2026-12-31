@@ -357,7 +357,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 <div class="overlay" id="menu">
   <div class="card" id="menuCard">
     <h1 class="title"><span class="max">MAX</span> <span class="vs">vs</span> <span class="cha">CHARLES</span></h1>
-    <div class="subtitle">THE WINNING MOVE · v29</div>
+    <div class="subtitle">THE WINNING MOVE · v30</div>
         <div class="menu-box">
       <div class="field" style="margin-top:2px">
         
@@ -529,7 +529,7 @@ addEventListener('resize', onResize);
 /* ---------------- track definition ----------------
    Jeddah-like ribbon: long main straight (DRS + teal runoff),
    tight Turn 1 hairpin, fast sweeping S-curves, final corner. */
-const S = 4.1; // world scale
+const S = 4.6; // world scale
 const PTS = [
   [0,150],[0,95],[0,35],[0,-25],[0,-78],           // main straight, heading north
   [-7,-112],[-24,-132],[-44,-134],[-58,-118],[-60,-94], // Turn 1 hairpin
@@ -538,7 +538,7 @@ const PTS = [
 ].map(p=>new THREE.Vector3(p[0]*S,0,p[1]*S));
 const curve = new THREE.CatmullRomCurve3(PTS, true, 'catmullrom', 0.55);
 const N = 1600;                       // track samples
-const HALF_W = 20; // wide road, smooth edges                   // half track width (m)
+const HALF_W = 15; // wide road, smooth edges                   // half track width (m)
 const samples = [];
 for(let i=0;i<N;i++){
   const u=i/N;
@@ -604,7 +604,7 @@ function buildTrack(){
   grad.addColorStop(1,'#6d7379');
   cx.fillStyle=grad; cx.fillRect(0,0,256,256);
   for(let i=0;i<9000;i++){ const v=96+Math.random()*40|0;
-    cx.fillStyle=`rgba(${v},${v+4},${v+8},.07)`; cx.fillRect(Math.random()*256,Math.random()*256,2,2); }
+    cx.fillStyle=`rgba(${v},${v+4},${v+8},0)`; cx.fillRect(Math.random()*256,Math.random()*256,2,2); }
   const tex=new THREE.CanvasTexture(cnv);
   tex.wrapS=THREE.ClampToEdgeWrapping; tex.wrapT=THREE.RepeatWrapping;
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
@@ -1017,7 +1017,7 @@ class Racer{
     this.trail=new Trail(base.trail);
     // wet-road reflection streak under the car
     const refl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,7.5),
-      new THREE.MeshBasicMaterial({color:base.trail,transparent:true,opacity:.16,
+      new THREE.MeshBasicMaterial({color:base.trail,transparent:true,opacity:.05,
         blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
     refl.rotation.x=-Math.PI/2; refl.position.set(0,0.14,-2.6);
     this.group.add(refl);
@@ -1078,9 +1078,9 @@ class Racer{
     this.steerVis=lerp(this.steerVis,input.steer*0.5,1-Math.exp(-14*dt));
 
     // engine / brake / reverse
-    const topSpeed=input.drs?142:130;
+    const topSpeed=input.drs?126:116;
     if(input.throttle>0){
-      const power=(input.drs?190:165)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.72);
+      const power=(input.drs?140:118)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.72);
       fwd+=power*dt;
     }
     if(input.brake>0){
@@ -1166,7 +1166,7 @@ class Racer{
   aiInput(others){
     // follow racing line, brake for curvature ahead
     const look=Math.round(clamp(Math.abs(this.fwdSpeed)*0.85,16,95));
-    let signed=0, targetSpeed=134;
+    let signed=0, targetSpeed=114;
     const sampleDist=trackLen/N;
     for(let k=4;k<look+70;k+=5){
       const c=samples[(this.sampleI+k)%N].curv;
