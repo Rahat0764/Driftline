@@ -116,8 +116,8 @@ body.touch-on .driver .speed{font-size:22px}
 #countdown{position:fixed;inset:0;z-index:26;display:flex;align-items:center;justify-content:center;pointer-events:none;
   font-size:clamp(70px,16vw,150px);font-weight:900;font-style:italic;text-shadow:0 6px 40px rgba(0,0,0,.95)}
 #fsPrompt{position:fixed;top:calc(54px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:46;
-  padding:11px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.4);
-  background:rgba(8,14,22,.82);color:#fff;font-size:15px;font-weight:800;letter-spacing:.03em;
+  padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);
+  background:rgba(8,14,22,.82);color:#fff;font-size:13px;font-weight:800;opacity:.92;letter-spacing:.03em;
   box-shadow:0 8px 28px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
 #fsPrompt:active{transform:translateX(-50%) scale(.97)}
 #toast{position:fixed;top:calc(64px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:40;
@@ -190,6 +190,15 @@ body.touch-on .driver .speed{font-size:22px}
   border-radius:12px;margin:7px 0;background:rgba(0,0,0,.35);font-weight:700}
 .result-row .pos{font-size:20px;font-weight:900;font-style:italic;width:38px}
 .result-row .time{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
+@media (orientation:portrait){
+  .driver{width:128px} .driver .face svg{width:58px;height:46px}
+  .driver .speed{font-size:21px} .driver.left{left:12px} .driver.right{right:12px}
+  body.touch-on .driver{bottom:calc(196px + var(--safe-b));width:118px}
+  .hints{display:none}
+  #menuPanel{width:94vw;max-height:94dvh;overflow-y:auto}
+  #raceInfo{font-size:13px;max-width:62vw}
+  #lapLabel{font-size:11px}
+}
 @media (max-height:480px){
   .driver{width:132px}.driver .face{display:none}.driver .speed{font-size:20px}
   #tLeft,#tRight{width:64px;height:64px}
@@ -293,7 +302,7 @@ body.touch-on .driver .speed{font-size:22px}
         <button class="btn red" id="btnJoin">Join Race →</button>
       </div>
       <p class="menu-foot">
-        v8 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v10 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -510,10 +519,10 @@ function buildTrack(){
   tex.wrapS=THREE.ClampToEdgeWrapping; tex.wrapT=THREE.RepeatWrapping;
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0.05),
-    new THREE.MeshBasicMaterial({color:0x9aa1a8, side:THREE.DoubleSide, toneMapped:false}));
+    new THREE.MeshBasicMaterial({color:0x7e858d, side:THREE.DoubleSide, toneMapped:false}));
   g.add(asphalt);
   const asphaltCentre=new THREE.Mesh(ribbonGeo(0,N,-HALF_W*0.72,HALF_W*0.72,0.09),
-    new THREE.MeshBasicMaterial({color:0xb4bac0, side:THREE.DoubleSide, toneMapped:false}));
+    new THREE.MeshBasicMaterial({color:0x9299a1, side:THREE.DoubleSide, toneMapped:false}));
   g.add(asphaltCentre);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
@@ -539,10 +548,10 @@ function buildTrack(){
   }
   // teal runoff + purple edge along the main straight (start area)
   const teal=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.1,HALF_W+0.44,0.1),
-    new THREE.MeshBasicMaterial({color:0x22c9b4, toneMapped:false}));
+    new THREE.MeshBasicMaterial({color:0x1d9c8c, toneMapped:false}));
   teal.receiveShadow=true; g.add(teal);
   const purple=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.44,HALF_W+0.56,0.11),
-    new THREE.MeshBasicMaterial({color:0xa843bd, toneMapped:false}));
+    new THREE.MeshBasicMaterial({color:0x8a3aa0, toneMapped:false}));
   g.add(purple);
   const purple2=new THREE.Mesh(ribbonGeo(N-90,60,-HALF_W-0.42,-HALF_W-0.3,0.11),
     new THREE.MeshStandardMaterial({color:0x7a2a8c,roughness:.9}));
@@ -551,7 +560,7 @@ function buildTrack(){
   // start/finish line + grid slots
   const s0=samples[START_I];
   const lineGroup=new THREE.Group();
-  const lineMesh=new THREE.Mesh(new THREE.PlaneGeometry(HALF_W*2,0.55),new THREE.MeshBasicMaterial({color:0xcfd4d8}));
+  const lineMesh=new THREE.Mesh(new THREE.PlaneGeometry(HALF_W*2,0.4),new THREE.MeshBasicMaterial({color:0xd8dde1,toneMapped:false}));
   lineMesh.rotation.x=-Math.PI/2; lineGroup.add(lineMesh);
   lineGroup.position.set(s0.p.x,0.12,s0.p.z);
   lineGroup.rotation.y=Math.atan2(s0.t.x,s0.t.z);
@@ -609,8 +618,8 @@ function buildTrack(){
     gr.addColorStop(0,'rgba(220,238,255,.85)'); gr.addColorStop(1,'rgba(220,238,255,0)');
     x.fillStyle=gr; x.fillRect(0,0,128,128);
     const t=new THREE.CanvasTexture(c); return t; })();
-  for(let i=14;i<N;i+=34){
-    const s=samples[i], side=((i/34)|0)%2?1:-1;
+  for(let i=12;i<N;i+=26){
+    const s=samples[i], side=((i/26)|0)%2?1:-1;
     const px=s.p.x+s.n.x*side*(HALF_W+4.6), pz=s.p.z+s.n.z*side*(HALF_W+4.6);
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.12,15,6),poleMat);
     pole.position.set(px,7.5,pz); g.add(pole);
@@ -754,7 +763,7 @@ class Trail{
     this.geo.setAttribute('color',new THREE.BufferAttribute(this.colArr,3));
     this.baseColor=new THREE.Color(color);
     this.mesh=new THREE.Mesh(this.geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,
-      opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+      opacity:.9,blending:THREE.AdditiveBlending,toneMapped:false,depthWrite:false,side:THREE.DoubleSide}));
     this.mesh.frustumCulled=false;
     scene.add(this.mesh);
   }
@@ -766,13 +775,13 @@ class Trail{
     this.rebuild();
   }
   rebuild(){
-    const n=this.pts.length, w=0.13;
+    const n=this.pts.length, w=0.17;
     for(let i=0;i<this.max;i++){
       const p=this.pts[Math.min(i,n-1)]||{x:0,z:0,heading:0};
       const rx=Math.cos(p.heading), rz=-Math.sin(p.heading);
       const o=i*6;
-      this.posArr[o]=p.x-rx*w;   this.posArr[o+1]=0.06; this.posArr[o+2]=p.z-rz*w;
-      this.posArr[o+3]=p.x+rx*w; this.posArr[o+4]=0.06; this.posArr[o+5]=p.z+rz*w;
+      this.posArr[o]=p.x-rx*w;   this.posArr[o+1]=0.17; this.posArr[o+2]=p.z-rz*w;
+      this.posArr[o+3]=p.x+rx*w; this.posArr[o+4]=0.17; this.posArr[o+5]=p.z+rz*w;
       const fade=n>1?Math.pow(i/(n-1),1.6):1;   // oldest = invisible, newest = bright
       const c=this.baseColor, co=i*6;
       this.colArr[co]=c.r*fade; this.colArr[co+1]=c.g*fade; this.colArr[co+2]=c.b*fade;
@@ -895,7 +904,7 @@ class Racer{
     // engine / brake / reverse
     const topSpeed=input.drs?110:100;
     if(input.throttle>0){
-      const power=(input.drs?42:35)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.78);
+      const power=(input.drs?46:38)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.72);
       fwd+=power*dt;
     }
     if(input.brake>0){
@@ -903,7 +912,7 @@ class Racer{
       else fwd=Math.max(fwd-11*input.brake*dt,-13); // reverse
     }
     // drag + rolling resistance
-    fwd-=fwd*0.0026*Math.abs(fwd)*dt + fwd*0.08*dt;
+    fwd-=fwd*0.0011*Math.abs(fwd)*dt + fwd*0.035*dt;
     if(this.drifting) fwd-=fwd*0.35*dt;
     // lateral grip (low while drifting -> slide)
     const grip=this.drifting?1.55:9.5;
@@ -1719,7 +1728,7 @@ async function goFullscreen(announce=true){
   try{
     if(!document.fullscreenElement){
       await document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-      await screen.orientation?.lock?.('landscape').catch(()=>{});
+      try{ screen.orientation?.unlock?.(); }catch(e){} // portrait + landscape both playable in fullscreen
     }else if(announce){
       await document.exitFullscreen().catch(()=>{});
     }
@@ -1782,7 +1791,8 @@ function updateCamera(dt){
   // heading-up oblique chase, like the video (travel = up-screen)
   G.camHeading=angLerp(G.camHeading,r.heading,1-Math.exp(-3.4*dt));
   const speedK=clamp(Math.abs(r.fwdSpeed)/90,0,1);
-  const dist=lerp(47,62,speedK), height=lerp(58,76,speedK);
+  const pScale=camera.aspect<1?1.3:1;
+  const dist=lerp(52,68,speedK)*pScale, height=lerp(64,84,speedK)*pScale;
   const fx=Math.sin(G.camHeading), fz=Math.cos(G.camHeading);
   const tx=r.pos.x-fx*dist, tz=r.pos.z-fz*dist;
   camera.position.x=lerp(camera.position.x,tx,1-Math.exp(-7*dt));
