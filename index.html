@@ -349,7 +349,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 <div class="overlay" id="menu">
   <div class="card" id="menuCard">
     <h1 class="title"><span class="max">MAX</span> <span class="vs">vs</span> <span class="cha">CHARLES</span></h1>
-    <div class="subtitle">THE WINNING MOVE</div>
+    <div class="subtitle">THE WINNING MOVE · v23</div>
         <div class="menu-box">
       <div class="field" style="margin-top:2px">
         
@@ -602,10 +602,10 @@ function buildTrack(){
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0.05),
     new THREE.MeshStandardMaterial({map:tex,roughnessMap:tex,roughness:.62,metalness:.08,
-      color:0xb9bfc6,emissive:0x3c4249,emissiveMap:tex,emissiveIntensity:.55,side:THREE.DoubleSide}));
+      color:0xd2d7dc,emissive:0x565e66,emissiveMap:tex,emissiveIntensity:.62,side:THREE.DoubleSide}));
   asphalt.receiveShadow=true; g.add(asphalt);
   const asphaltCentre=new THREE.Mesh(ribbonGeo(0,N,-HALF_W*0.72,HALF_W*0.72,0.09),
-    new THREE.MeshBasicMaterial({color:0x868d95,transparent:true,opacity:.35,side:THREE.DoubleSide,toneMapped:false}));
+    new THREE.MeshBasicMaterial({color:0xaeb6bd,transparent:true,opacity:.28,side:THREE.DoubleSide,toneMapped:false}));
   g.add(asphaltCentre);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
@@ -856,6 +856,16 @@ function buildCar(liv){
   car.add(drsFlap);
   car.add(box(0.07,0.62,0.72,body,-0.58,1.08,-2.58));
   car.add(box(0.07,0.62,0.72,body, 0.58,1.08,-2.58));
+  for(const sx of [-1,1]){
+    car.add(box(0.62,0.05,0.09,carbon,sx*0.62,0.52,1.78,0,0,sx*0.18));
+    car.add(box(0.62,0.05,0.09,carbon,sx*0.62,0.34,1.72,0,0,-sx*0.12));
+    car.add(box(0.62,0.05,0.09,carbon,sx*0.62,0.52,-1.82,0,0,sx*0.18));
+    car.add(box(0.05,0.34,0.85,carbon,sx*0.82,0.34,0.55,0,sx*0.22,0));
+    car.add(box(0.16,0.05,0.5,accent,sx*0.78,0.62,-0.2));
+  }
+  car.add(box(1.25,0.3,0.5,carbon,0,0.3,-2.55,0.42));
+  car.add(box(0.035,0.5,0.035,carbon,0.24,1.32,-0.55));
+  car.add(box(0.3,0.06,0.7,accent2,0,0.72,0.95,-0.16));
   // exhaust + rain light
   const rain=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.22,0.06),
     new THREE.MeshBasicMaterial({color:0xff2211}));
@@ -1890,7 +1900,7 @@ function refreshLobby(){
   $('btnStartRace').style.display=isHost?'':'none';
   $('lobbyLapsBox').style.display=isHost?'':'none';
   $('lobbyWait').textContent=isHost
-    ?(Net.players.length<2?'Waiting…'?'Ready')
+    ?(Net.players.length<2?'Waiting…':'Ready')
     :'Waiting…';
   $('lobbySub').textContent=isHost
     ?''
