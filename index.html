@@ -301,6 +301,8 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 
 .icon-btn{width:40px;height:40px;opacity:.85}
 .tbtn{opacity:.88}
+
+.driver .avatar,.driver img,.driver .who{display:none!important}
 </style>
 </head>
 <body>
@@ -357,7 +359,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 <div class="overlay" id="menu">
   <div class="card" id="menuCard">
     <h1 class="title"><span class="max">MAX</span> <span class="vs">vs</span> <span class="cha">CHARLES</span></h1>
-    <div class="subtitle">THE WINNING MOVE · v30</div>
+    <div class="subtitle">THE WINNING MOVE · v31</div>
         <div class="menu-box">
       <div class="field" style="margin-top:2px">
         
@@ -538,7 +540,7 @@ const PTS = [
 ].map(p=>new THREE.Vector3(p[0]*S,0,p[1]*S));
 const curve = new THREE.CatmullRomCurve3(PTS, true, 'catmullrom', 0.55);
 const N = 1600;                       // track samples
-const HALF_W = 15; // wide road, smooth edges                   // half track width (m)
+const HALF_W = 18; // wide road, smooth edges                   // half track width (m)
 const samples = [];
 for(let i=0;i<N;i++){
   const u=i/N;
@@ -610,7 +612,7 @@ function buildTrack(){
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0.05),
     new THREE.MeshStandardMaterial({map:tex,roughnessMap:tex,roughness:.38,metalness:.12,
-      color:0x8b9096,emissive:0x2e3236,emissiveMap:tex,emissiveIntensity:.5,side:THREE.DoubleSide}));
+      color:0xb4b9be,emissive:0x4a5056,emissiveMap:tex,emissiveIntensity:.55,side:THREE.DoubleSide}));
   asphalt.receiveShadow=true; g.add(asphalt);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
@@ -786,7 +788,7 @@ function buildTrack(){
     arm.rotation.z=Math.PI/2; arm.rotation.y=Math.atan2(s.n.x*side,s.n.z*side)+Math.PI/2;
     g.add(arm);
     const cone=new THREE.Mesh(new THREE.ConeGeometry(7,15,20,1,true),
-      new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.045,
+      new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:0,
         blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     cone.position.set(hx,7.5,hz); g.add(cone);
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
@@ -1078,9 +1080,9 @@ class Racer{
     this.steerVis=lerp(this.steerVis,input.steer*0.5,1-Math.exp(-14*dt));
 
     // engine / brake / reverse
-    const topSpeed=input.drs?126:116;
+    const topSpeed=input.drs?104:96;
     if(input.throttle>0){
-      const power=(input.drs?140:118)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.72);
+      const power=(input.drs?105:88)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.72);
       fwd+=power*dt;
     }
     if(input.brake>0){
@@ -1166,7 +1168,7 @@ class Racer{
   aiInput(others){
     // follow racing line, brake for curvature ahead
     const look=Math.round(clamp(Math.abs(this.fwdSpeed)*0.85,16,95));
-    let signed=0, targetSpeed=114;
+    let signed=0, targetSpeed=98;
     const sampleDist=trackLen/N;
     for(let k=4;k<look+70;k+=5){
       const c=samples[(this.sampleI+k)%N].curv;
