@@ -288,6 +288,12 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 #countdown{text-shadow:0 10px 44px rgba(0,0,0,.9),0 0 60px rgba(47,185,255,.45)}
 .menu-foot{line-height:1.7}
 @media (max-width:560px){.btn{min-height:52px;font-size:14.5px}.menu-box{padding:16px 15px 10px}}
+
+.hints{display:none!important}
+#raceInfo{display:none!important}
+#drsBadge{display:none!important}
+#driftPop{display:none!important}
+#toast{top:auto;bottom:calc(64px + var(--safe-b));font-size:13px;padding:8px 16px;opacity:.95}
 </style>
 </head>
 <body>
@@ -344,21 +350,20 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
   <div class="card" id="menuCard">
     <h1 class="title"><span class="max">MAX</span> <span class="vs">vs</span> <span class="cha">CHARLES</span></h1>
     <div class="subtitle">THE WINNING MOVE</div>
-    <p class="tagline">Jeddah, night. Stay close through the final corner, take DRS on the straight, send it into Turn 1.</p>
-    <div class="menu-box">
+        <div class="menu-box">
       <div class="field" style="margin-top:2px">
-        <label>Your name</label>
+        
         <input id="playerName" maxlength="16" placeholder="Your name" autocomplete="off">
       </div>
-      <label style="display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#9fb0bd;margin-bottom:6px">YOUR CAR</label>
+      
       <div class="car-pick">
         <button class="car-opt sel-ver" id="pickVer">
           <div class="swatch" style="background:linear-gradient(90deg,#0b1026 55%,#e10600 55%,#e10600 78%,#ffc906 78%)"></div>
-          <b style="color:var(--cyan)">VER</b><span>Red Bull RB18 · navy</span>
+          <b style="color:var(--cyan)">VER</b>
         </button>
         <button class="car-opt" id="pickLec">
           <div class="swatch" style="background:linear-gradient(90deg,#cf0000 70%,#111 70%)"></div>
-          <b style="color:var(--red)">LEC</b><span>Ferrari F1-75 · red</span>
+          <b style="color:var(--red)">LEC</b>
         </button>
       </div>
       <div class="row">
@@ -371,7 +376,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
           <select id="gfxSel"><option value="auto" selected>Auto</option><option value="high">High</option><option value="low">Smooth / Low</option></select>
         </div>
       </div>
-      <button class="btn primary" id="btnSingle"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15l13-7.5Z"/></svg><span>Single Player</span><small>duel vs AI</small></button>
+      <button class="btn primary" id="btnSingle"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15l13-7.5Z"/></svg><span>Single Player</span></button>
       <div class="row">
         <button class="btn" id="btnCreate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Create Room</span></button>
         <button class="btn" id="btnJoinShow"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg><span>Join Room</span></button>
@@ -381,11 +386,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
           <input id="joinCode" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off"></div>
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
-      <p class="menu-foot">
-        v21 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
-        <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
-      </p>
-    </div>
+          </div>
   </div>
 </div>
 
@@ -393,7 +394,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 <div class="overlay hidden" id="lobby">
   <div class="card">
     <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span>Race Room</span></h2>
-    <p class="panel-sub" id="lobbySub">Share the code or link — friends join straight into this race.</p>
+    <p class="panel-sub" id="lobbySub"></p>
     <div class="lobby-code" id="lobbyCode">------</div>
     <div class="row">
       <button class="btn" id="btnCopyCode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy Code</span></button>
@@ -987,7 +988,7 @@ class Racer{
     this.livery=base;
     const built=buildCar(base);
     this.group=built.group; this.wheels=built.wheels; this.drsFlap=built.drsFlap; this.rain=built.rain;
-    if(!isLocal) this.group.add(nameSprite(name,'#'+new THREE.Color(base.trail).getHexString()));
+    if(false) this.group.add(nameSprite(name,'#'+new THREE.Color(base.trail).getHexString()));
     scene.add(this.group);
     this.trail=new Trail(base.trail);
     // wet-road reflection streak under the car
@@ -1889,12 +1890,12 @@ function refreshLobby(){
   $('btnStartRace').style.display=isHost?'':'none';
   $('lobbyLapsBox').style.display=isHost?'':'none';
   $('lobbyWait').textContent=isHost
-    ?(Net.players.length<2?'Waiting for friends… you can also start solo to practise.':'Everyone ready? Start when you like!')
-    :'Waiting for the host to start the race…';
+    ?(Net.players.length<2?'Waiting…'?'Ready')
+    :'Waiting…';
   $('lobbySub').textContent=isHost
-    ?'Share the code or link — friends join straight into this race.'
+    ?''
     :(Net.players.length>1?'You are in! Chat or turn voice on while you wait.'
-      :'Connecting to the host… keep this screen open.');
+      :'Connecting…');
 }
 function leaveToMenu(){
   clearSession();
