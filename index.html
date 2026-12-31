@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>MAX vs CHARLES — The Winning Move</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="description" content="Jeddah night duel: drift, DRS, single player vs AI and online multiplayer rooms with chat and voice. Controller, keyboard and touch supported.">
 <style>
 :root{
@@ -292,7 +293,7 @@ body.touch-on .driver .speed{font-size:22px}
         <button class="btn red" id="btnJoin">Join Race →</button>
       </div>
       <p class="menu-foot">
-        🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v7 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -508,26 +509,26 @@ function buildTrack(){
   const tex=new THREE.CanvasTexture(cnv);
   tex.wrapS=THREE.ClampToEdgeWrapping; tex.wrapT=THREE.RepeatWrapping;
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
-  const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0),
-    new THREE.MeshBasicMaterial({color:0x767d84, side:THREE.DoubleSide}));
+  const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0.05),
+    new THREE.MeshBasicMaterial({color:0x9aa1a8, side:THREE.DoubleSide, toneMapped:false}));
   g.add(asphalt);
-  const asphaltCentre=new THREE.Mesh(ribbonGeo(0,N,-HALF_W*0.72,HALF_W*0.72,0.012),
-    new THREE.MeshBasicMaterial({color:0x878e95, side:THREE.DoubleSide}));
+  const asphaltCentre=new THREE.Mesh(ribbonGeo(0,N,-HALF_W*0.72,HALF_W*0.72,0.09),
+    new THREE.MeshBasicMaterial({color:0xb4bac0, side:THREE.DoubleSide, toneMapped:false}));
   g.add(asphaltCentre);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
-    new THREE.MeshBasicMaterial({color:0x23272c}));
+    new THREE.MeshBasicMaterial({color:0x3a4046, toneMapped:false}));
   apron.receiveShadow=true; g.add(apron);
 
-  const white=new THREE.MeshBasicMaterial({color:0xf2f2f2});
+  const white=new THREE.MeshBasicMaterial({color:0xffffff, toneMapped:false});
   // edge lines
   for(const side of [-1,1]){
     const line=new THREE.Mesh(ribbonGeo(0,N,side*(HALF_W-0.28),side*(HALF_W-0.04),0.02),white);
     g.add(line);
   }
   // kerbs (red/white) where the track bends
-  const kerbRed=new THREE.MeshBasicMaterial({color:0xd92323});
-  const kerbWht=new THREE.MeshBasicMaterial({color:0xf2f2f2});
+  const kerbRed=new THREE.MeshBasicMaterial({color:0xe0261e, toneMapped:false});
+  const kerbWht=new THREE.MeshBasicMaterial({color:0xffffff, toneMapped:false});
   for(let i=0;i<N;i+=2){
     if(Math.abs(samples[i].curv)<0.0045) continue;
     for(const side of [-1,1]){
@@ -538,10 +539,10 @@ function buildTrack(){
   }
   // teal runoff + purple edge along the main straight (start area)
   const teal=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.1,HALF_W+0.44,0.005),
-    new THREE.MeshBasicMaterial({color:0x1fae9f}));
+    new THREE.MeshBasicMaterial({color:0x22c9b4, toneMapped:false}));
   teal.receiveShadow=true; g.add(teal);
   const purple=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.44,HALF_W+0.56,0.01),
-    new THREE.MeshBasicMaterial({color:0x8e35a3}));
+    new THREE.MeshBasicMaterial({color:0xa843bd, toneMapped:false}));
   g.add(purple);
   const purple2=new THREE.Mesh(ribbonGeo(N-90,60,-HALF_W-0.42,-HALF_W-0.3,0.01),
     new THREE.MeshStandardMaterial({color:0x7a2a8c,roughness:.9}));
@@ -570,7 +571,7 @@ function buildTrack(){
   }
 
   // low walls + catch fencing both sides
-  const wallMat=new THREE.MeshBasicMaterial({color:0x9aa3aa,side:THREE.DoubleSide});
+  const wallMat=new THREE.MeshBasicMaterial({color:0xb8c0c6,side:THREE.DoubleSide,toneMapped:false});
   for(const side of [-1,1]){
     const wall=new THREE.Mesh(wallGeo(side*(HALF_W+1.55),0.55),wallMat);
     wall.receiveShadow=true; g.add(wall);
