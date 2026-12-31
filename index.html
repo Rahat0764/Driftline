@@ -120,7 +120,7 @@ body.touch-on .driver .speed{font-size:22px}
   background:rgba(8,14,22,.82);color:#fff;font-size:13px;font-weight:800;opacity:.92;letter-spacing:.03em;
   box-shadow:0 8px 28px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
 #fsPrompt:active{transform:translateX(-50%) scale(.97)}
-#toast{position:fixed;top:calc(64px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:40;
+#toast{position:fixed;top:calc(108px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:60;
   background:rgba(6,10,16,.88);border:1px solid var(--line);border-radius:11px;padding:9px 16px;
   font-size:13.5px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 
@@ -322,7 +322,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v13 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v14 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -1386,10 +1386,6 @@ const Net={
 const ICE={iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
-  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
-  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
-  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'},
-  {urls:'turn:0.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},
 ]};
 function roomPeerId(code){ return 'maxvscharles-'+code.toLowerCase(); }
 function makeCode(){
@@ -1695,7 +1691,8 @@ function refreshLobby(){
     :'Waiting for the host to start the race…';
   $('lobbySub').textContent=isHost
     ?'Share the code or link — friends join straight into this race.'
-    :'You are in! Chat or turn voice on while you wait.';
+    :(Net.players.length>1?'You are in! Chat or turn voice on while you wait.'
+      :'Connecting to the host… keep this screen open.');
 }
 function leaveToMenu(){
   netReset(); clearRacers(); setupMenuScene();
