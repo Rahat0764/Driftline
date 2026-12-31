@@ -133,25 +133,40 @@ body.touch-on .driver .speed{font-size:22px}
 /* top-right icon buttons */
 #sysBtns{position:fixed;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r));z-index:24;display:flex;flex-direction:row;gap:7px;opacity:.5;transition:opacity .2s}
 #sysBtns:hover,#sysBtns:focus-within{opacity:1}
-.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(6,10,16,.7);
-  color:var(--ink);font-size:19px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);
+  background:radial-gradient(circle at 50% 30%,rgba(90,120,150,.5),rgba(8,13,20,.82) 75%);
+  color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(8px)}
 .icon-btn.on{border-color:#2ee66b;color:#2ee66b}
 .icon-btn .badge{position:absolute;margin:-26px -26px 0 0;background:var(--red);color:#fff;font-size:10px;
   font-weight:800;border-radius:9px;padding:1px 6px}
 
 /* ---------- touch controls ---------- */
 #touch{position:fixed;inset:0;z-index:22;pointer-events:none}
-.tbtn{position:absolute;pointer-events:auto;border:1.5px solid rgba(255,255,255,.38);
-  background:linear-gradient(180deg,rgba(28,40,54,.72),rgba(8,13,20,.72));
-  color:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-weight:900;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
-  backdrop-filter:blur(6px);touch-action:none}
-.tbtn.active{background:linear-gradient(180deg,rgba(53,182,255,.75),rgba(13,90,140,.75));border-color:var(--cyan);transform:scale(.96)}
+.tbtn{position:absolute;pointer-events:auto;color:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;font-weight:900;letter-spacing:.08em;
+  backdrop-filter:blur(10px) saturate(1.4);touch-action:none;overflow:hidden}
+.tbtn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 46%,rgba(0,0,0,.18))}
+.tbtn svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+.tbtn small{font-size:8.5px;font-weight:800;letter-spacing:.22em;opacity:.75}
+.tbtn.steer{border-radius:50%;border:1.5px solid rgba(255,255,255,.45);
+  background:radial-gradient(circle at 50% 32%,rgba(90,120,150,.55),rgba(10,17,26,.78) 72%);
+  box-shadow:0 10px 26px rgba(0,0,0,.6),inset 0 0 0 5px rgba(255,255,255,.06),inset 0 -10px 18px rgba(0,0,0,.45)}
+.tbtn.pedal{border-radius:26px 26px 20px 20px;border:1.5px solid rgba(255,255,255,.4);
+  box-shadow:0 12px 28px rgba(0,0,0,.62),inset 0 -14px 22px rgba(0,0,0,.4)}
+.tbtn.pedal.gas{background:linear-gradient(180deg,rgba(46,230,107,.5),rgba(6,80,38,.82))}
+.tbtn.pedal.brake{background:linear-gradient(180deg,rgba(255,64,56,.52),rgba(105,10,6,.84))}
+.tbtn.drs-btn{border-radius:50%;border:1.5px solid rgba(46,230,107,.8);color:#c9ffe0;font-size:15px;
+  background:radial-gradient(circle at 50% 32%,rgba(46,230,107,.42),rgba(5,42,24,.85) 74%);
+  box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 18px rgba(46,230,107,.28),inset 0 0 0 5px rgba(255,255,255,.06)}
+.pedal-lines{width:34px;height:26px;margin-bottom:5px;border-radius:5px;opacity:.55;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.85) 0 3px,transparent 3px 8px)}
+.tbtn.active{filter:brightness(1.55);transform:scale(.95)}
 #tLeft{left:calc(14px + var(--safe-l));bottom:calc(16px + var(--safe-b));width:72px;height:72px;font-size:28px}
 #tRight{left:calc(98px + var(--safe-l));bottom:calc(16px + var(--safe-b));width:72px;height:72px;font-size:28px}
 #tGas{right:calc(14px + var(--safe-r));bottom:calc(16px + var(--safe-b));width:78px;height:98px;border-radius:24px;font-size:16px;border-color:rgba(46,230,107,.75);color:#b9ffd2}
 #tBrake{right:calc(104px + var(--safe-r));bottom:calc(16px + var(--safe-b));width:70px;height:86px;border-radius:22px;font-size:13px;border-color:rgba(255,64,56,.75);color:#ffd2cf}
-#tDrift{right:calc(22px + var(--safe-r));bottom:calc(128px + var(--safe-b));width:62px;height:62px;font-size:11px;border-color:rgba(255,210,62,.75);color:#ffe9a8}
 #tDrs{left:calc(22px + var(--safe-l));bottom:calc(128px + var(--safe-b));width:62px;height:62px;font-size:13px;border-color:rgba(46,230,107,.6);color:#b9ffd2}
 
 /* ---------- chat ---------- */
@@ -180,7 +195,7 @@ body.touch-on .driver .speed{font-size:22px}
   #tRight{left:calc(88px + var(--safe-l))}
   #tGas{width:70px;height:88px}
   #tBrake{width:62px;height:78px;right:calc(94px + var(--safe-r))}
-  #tDrift{bottom:calc(116px + var(--safe-b))} #tDrs{bottom:calc(116px + var(--safe-b))}
+  #tDrs{bottom:calc(116px + var(--safe-b))}
   body.touch-on .driver{bottom:calc(188px + var(--safe-b))}
   .card{padding:16px 18px} .btn{padding:10px 14px;margin:6px 0}
 }
@@ -223,12 +238,11 @@ body.touch-on .driver .speed{font-size:22px}
 
 <!-- touch controls -->
 <div id="touch" class="hidden">
-  <div class="tbtn" id="tLeft">◀</div>
-  <div class="tbtn" id="tRight">▶</div>
-  <div class="tbtn" id="tDrs">DRS</div>
-  <div class="tbtn" id="tDrift">DRIFT</div>
-  <div class="tbtn" id="tBrake">BRAKE</div>
-  <div class="tbtn" id="tGas">GAS</div>
+  <div class="tbtn steer" id="tLeft"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tbtn steer" id="tRight"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tbtn drs-btn" id="tDrs"><span>DRS</span><small>BOOST</small></div>
+  <div class="tbtn pedal brake" id="tBrake"><span class="pedal-lines"></span><span>BRAKE</span><small>DRIFT</small></div>
+  <div class="tbtn pedal gas" id="tGas"><span class="pedal-lines"></span><span>GAS</span></div>
 </div>
 
 <div id="countdown" class="hidden">3</div>
@@ -278,8 +292,8 @@ body.touch-on .driver .speed{font-size:22px}
         <button class="btn red" id="btnJoin">Join Race →</button>
       </div>
       <p class="menu-foot">
-        🎮 Controller: stick steer · RT gas · LT brake · A drift · B DRS (vibration on)<br>
-        ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>Space</kbd> drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
+        🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
   </div>
@@ -822,7 +836,7 @@ class Racer{
     this.sampleI=0; this.lateral=0; this.lap=1; this.progress=0; this.totalProgress=0;
     this.finished=false; this.finishTime=null; this.bestLap=null; this.lapStart=0;
     this.drifting=false; this.drsOpen=false; this.speedKmh=0; this.fwdSpeed=0;
-    this.remoteBuf=[]; this.aiOffset=0; this.aiSkill=0.97+Math.random()*0.035;
+    this.remoteBuf=[]; this.aiOffset=0; this.aiSkill=0.985+Math.random()*0.03;
     this.gridSlot=0;
   }
   placeOnGrid(slot){
@@ -864,26 +878,26 @@ class Racer{
     this.fwdSpeed=fwd; this.speedKmh=Math.abs(fwd)*3.6;
 
     // steering: yaw from a lateral-g budget (F1 grip), extra yaw while drifting
-    const wantDrift=input.drift && Math.abs(fwd)>13 && Math.abs(input.steer)>0.18;
+    const wantDrift=(input.drift||input.brake>0.25) && Math.abs(fwd)>13 && Math.abs(input.steer)>0.22;
     this.drifting=wantDrift && Math.abs(lat)>2.2 || (wantDrift && Math.abs(fwd)>20);
-    const maxYaw=clamp(54/Math.max(Math.abs(fwd),15),0.58,2.3);
+    const maxYaw=clamp(70/Math.max(Math.abs(fwd),15),0.66,2.6);
     const yawRate=input.steer*maxYaw*(this.drifting?1.45:1)*
       clamp(Math.abs(fwd)/9,0,1)*Math.sign(fwd||1);
     this.heading-=yawRate*dt;
     this.steerVis=lerp(this.steerVis,input.steer*0.5,1-Math.exp(-14*dt));
 
     // engine / brake / reverse
-    const topSpeed=input.drs?97:88;
+    const topSpeed=input.drs?110:100;
     if(input.throttle>0){
-      const power=(input.drs?26:21.5)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.82);
+      const power=(input.drs?42:35)*input.throttle*(1-clamp(fwd/topSpeed,0,1)*0.78);
       fwd+=power*dt;
     }
     if(input.brake>0){
-      if(fwd>0.6) fwd-=34*input.brake*dt;
+      if(fwd>0.6) fwd-=(wantDrift?13:42)*input.brake*dt;
       else fwd=Math.max(fwd-11*input.brake*dt,-13); // reverse
     }
     // drag + rolling resistance
-    fwd-=fwd*0.0038*Math.abs(fwd)*dt + fwd*0.12*dt;
+    fwd-=fwd*0.0026*Math.abs(fwd)*dt + fwd*0.08*dt;
     if(this.drifting) fwd-=fwd*0.35*dt;
     // lateral grip (low while drifting -> slide)
     const grip=this.drifting?1.55:9.5;
@@ -939,14 +953,14 @@ class Racer{
   aiInput(others){
     // follow racing line, brake for curvature ahead
     const look=Math.round(clamp(Math.abs(this.fwdSpeed)*0.85,16,95));
-    let signed=0, targetSpeed=92;
+    let signed=0, targetSpeed=104;
     const sampleDist=trackLen/N;
     for(let k=4;k<look+70;k+=5){
       const c=samples[(this.sampleI+k)%N].curv;
       if(k<look&&Math.abs(c)>Math.abs(signed)) signed=c;
       // corner speed, allowing for braking distance to reach it
-      const cornerV=clamp(Math.sqrt(46/Math.max(Math.abs(c),0.0009)),15,92);
-      const allow=Math.sqrt(cornerV*cornerV+2*27*k*sampleDist);
+      const cornerV=clamp(Math.sqrt(64/Math.max(Math.abs(c),0.0009)),17,104);
+      const allow=Math.sqrt(cornerV*cornerV+2*36*k*sampleDist);
       if(allow<targetSpeed) targetSpeed=allow;
     }
     targetSpeed*=this.aiSkill;
@@ -971,9 +985,9 @@ class Racer{
     return {
       steer,
       throttle:fwd<targetSpeed?1:0,
-      brake:fwd>targetSpeed+4?clamp((fwd-targetSpeed)/16,0.25,1):0,
+      brake:fwd>targetSpeed+5?clamp((fwd-targetSpeed)/18,0.25,1):0,
       drift:false,
-      drs:Math.abs(signed)<0.0016 && fwd>55,
+      drs:Math.abs(signed)<0.0016 && fwd>62,
     };
   }
   dispose(){
@@ -992,7 +1006,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 
-const touchState={left:false,right:false,gas:false,brake:false,drift:false,drs:false};
+const touchState={left:false,right:false,gas:false,brake:false,drs:false};
 let touchMode='auto'; // auto | on | off
 function bindTouch(id,prop){
   const el=$(id);
@@ -1005,7 +1019,7 @@ function bindTouch(id,prop){
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 bindTouch('tLeft','left'); bindTouch('tRight','right'); bindTouch('tGas','gas');
-bindTouch('tBrake','brake'); bindTouch('tDrift','drift'); bindTouch('tDrs','drs');
+bindTouch('tBrake','brake'); bindTouch('tDrs','drs');
 
 let gamepadIndex=null, gamepadName='';
 addEventListener('gamepadconnected',e=>{
@@ -1029,7 +1043,7 @@ function pollGamepad(){
     steer:clamp(dz(gp.axes[0]||0)+(pressed(15)?1:0)-(pressed(14)?1:0),-1,1),
     throttle:Math.max(btn(7),pressed(0)&&false?1:0),
     brake:btn(6),
-    drift:pressed(0)||pressed(2),          // A / X
+    drift:false,                            // no drift button: brake + steer drifts
     drs:pressed(1)||pressed(5),            // B / RB
     reset:pressed(3),                      // Y
     pause:pressed(9),                      // Start
@@ -1051,7 +1065,7 @@ function readInput(){
   if(keys.KeyD||keys.ArrowRight||touchState.right) steer+=1;
   if(keys.KeyW||keys.ArrowUp||touchState.gas) throttle=1;
   if(keys.KeyS||keys.ArrowDown||touchState.brake) brake=1;
-  drift=!!(keys.Space||touchState.drift);
+  drift=false; // brake + steering = drift (no separate drift button)
   drs=!!(keys.ShiftLeft||keys.ShiftRight||touchState.drs);
   if(gp){
     if(Math.abs(gp.steer)>0.02||gp.throttle>0.02||gp.brake>0.02){ lastInputKind='gamepad'; }
@@ -1103,7 +1117,7 @@ const AudioSys={
   update(speedKmh,throttle,drifting,racing){
     if(!this.ctx) return;
     const t=this.ctx.currentTime;
-    const rpm=clamp(Math.abs(speedKmh)/330,0,1);
+    const rpm=clamp(Math.abs(speedKmh)/380,0,1);
     const f=55+rpm*340+(throttle?26:0);
     this.osc1.frequency.setTargetAtTime(f,t,0.05);
     this.osc2.frequency.setTargetAtTime(f*1.5+4,t,0.05);
@@ -1273,11 +1287,11 @@ function refreshHints(){
   const chip=t=>`<span class="chip">${t}</span>`;
   if(gamepadIndex!=null){
     tl.innerHTML=chip('🎮 Left stick — steer')+chip('LT — brake / reverse');
-    tr.innerHTML=chip('RT — gas')+chip('A — drift · B — DRS');
+    tr.innerHTML=chip('RT — gas')+chip('LT brake = drift · B — DRS');
     bc.innerHTML=chip('Y — reset')+chip('Start — pause');
   }else if(lastInputKind==='keyboard'){
     tl.innerHTML=chip('⌨️ A / D — steer')+chip('S — brake / reverse');
-    tr.innerHTML=chip('W — gas')+chip('Space — drift · Shift — DRS');
+    tr.innerHTML=chip('W — gas')+chip('S brake = drift · Shift — DRS');
     bc.innerHTML=chip('R — reset')+chip('F — fullscreen · Enter — chat');
   }
 }
@@ -1769,6 +1783,8 @@ function updateCamera(dt){
   camera.position.z=lerp(camera.position.z,tz,1-Math.exp(-7*dt));
   camera.position.y=lerp(camera.position.y,height,1-Math.exp(-5*dt));
   camera.lookAt(r.pos.x+fx*30,0,r.pos.z+fz*30);
+  const wantFov=(camera.aspect<1?56:38)+clamp(Math.abs(r.fwdSpeed)/100,0,1)*7;
+  if(Math.abs(camera.fov-wantFov)>0.05){ camera.fov=lerp(camera.fov,wantFov,1-Math.exp(-3*dt)); camera.updateProjectionMatrix(); }
   moon.position.set(r.pos.x+55,95,r.pos.z+35);
   moon.target.position.copy(r.pos);
 }
