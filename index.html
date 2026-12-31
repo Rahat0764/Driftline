@@ -327,7 +327,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v18 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v19 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -920,10 +920,11 @@ class Racer{
 
     // steering: yaw from a lateral-g budget (F1 grip), extra yaw while drifting
     const wantDrift=(input.drift||input.brake>0.25) && Math.abs(fwd)>13 && Math.abs(input.steer)>0.22;
-    this.drifting=wantDrift && Math.abs(lat)>2.2 || (wantDrift && Math.abs(fwd)>20);
+    if(wantDrift && Math.abs(fwd)>18) this.drifting=true;
+    if(Math.abs(fwd)<10 || (Math.abs(lat)<1.1 && !wantDrift)) this.drifting=false;
     const maxYaw=clamp(70/Math.max(Math.abs(fwd),15),0.66,2.6);
-    const yawRate=input.steer*maxYaw*(this.drifting?1.45:1)*
-      clamp(Math.abs(fwd)/9,0,1)*Math.sign(fwd||1);
+    const yawRate=input.steer*maxYaw*(this.drifting?1.32:1)*
+      clamp(Math.abs(fwd)/7,0,1)*Math.sign(fwd||1);
     this.heading-=yawRate*dt;
     this.steerVis=lerp(this.steerVis,input.steer*0.5,1-Math.exp(-14*dt));
 
@@ -934,16 +935,19 @@ class Racer{
       fwd+=power*dt;
     }
     if(input.brake>0){
-      if(fwd>0.6) fwd-=(wantDrift?13:42)*input.brake*dt;
+      if(fwd>0.6) fwd-=(this.drifting?9:42)*input.brake*dt;
       else fwd=Math.max(fwd-11*input.brake*dt,-13); // reverse
     }
     // drag + rolling resistance
     fwd-=fwd*0.0011*Math.abs(fwd)*dt + fwd*0.035*dt;
-    if(this.drifting) fwd-=fwd*0.35*dt;
-    // lateral grip (low while drifting -> slide)
-    const grip=this.drifting?1.55:9.5;
+    if(this.drifting) fwd-=fwd*0.16*dt;
+    // lateral grip: tyres bite normally, slide while drifting,
+    // counter-steering (steer against the slide) recovers grip fast
+    const counterSteer=this.drifting && Math.sign(input.steer)===Math.sign(lat) && Math.abs(input.steer)>0.15;
+    const grip=this.drifting?(counterSteer?5.2:2.1):9.5;
     lat*=Math.exp(-grip*dt);
-    if(wantDrift) lat-=input.steer*Math.abs(fwd)*0.55*dt; // kick the tail out
+    if(wantDrift) lat-=input.steer*Math.abs(fwd)*0.34*dt; // kick the tail out
+    lat=clamp(lat,-26,26);
 
     const nfx=Math.sin(this.heading), nfz=Math.cos(this.heading);
     const nrx=Math.cos(this.heading), nrz=-Math.sin(this.heading);
@@ -958,10 +962,27 @@ class Racer{
       const side=Math.sign(this.lateral);
       const over=Math.abs(this.lateral)-lim;
       this.pos.x-=s.n.x*side*over; this.pos.z-=s.n.z*side*over;
+      // split velocity into along-wall (tangent) and into-wall (normal)
+      const vt=this.vel.x*s.t.x+this.vel.y*s.t.z;
       const vn=this.vel.x*s.n.x+this.vel.y*s.n.z;
-      if(vn*side>0){ this.vel.x-=s.n.x*vn*1.25; this.vel.y-=s.n.z*vn*1.25; }
-      this.vel.multiplyScalar(0.86);
-      if(speed>16 && this.isLocal) onWallHit(speed);
+      const impact=Math.max(0,vn*side);
+      // kill only the into-wall part (no bounce back), keep rolling
+      // forward along the wall with scrape friction by impact angle
+      const scrape=1-clamp(impact/Math.max(speed,1),0,1)*0.38;
+      const keepT=vt*scrape;
+      this.vel.set(s.t.x*keepT, s.t.z*keepT);
+      // nose deflects along the wall in the direction of travel,
+      // so the car turns and drives away instead of sticking
+      const dirSign=keepT>=0?1:-1;
+      const targetH=Math.atan2(s.t.x*dirSign,s.t.z*dirSign);
+      let dh=targetH-this.heading;
+      while(dh>Math.PI)dh-=Math.PI*2;
+      while(dh<-Math.PI)dh+=Math.PI*2;
+      this.heading+=dh*clamp(impact*0.09+0.22,0,0.65);
+      this.drifting=false;
+      if(impact>5 && this.isLocal && performance.now()-(this.lastWallHit||0)>450){
+        this.lastWallHit=performance.now(); onWallHit(impact*3.2);
+      }
       this.lateral=side*lim;
     }
     this.drsOpen=!!input.drs;
