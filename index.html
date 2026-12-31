@@ -134,6 +134,26 @@ body.touch-on .driver .speed{font-size:22px}
 /* top-right icon buttons */
 #sysBtns{position:fixed;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r));z-index:24;display:flex;flex-direction:row;gap:7px;opacity:.5;transition:opacity .2s}
 #sysBtns:hover,#sysBtns:focus-within{opacity:1}
+.ic{width:20px;height:20px;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px}
+.btn .ic{width:19px;height:19px}
+.panel-title{display:flex;align-items:center;justify-content:center;gap:10px}
+.panel-title .ic{width:24px;height:24px}
+#chatHead b{display:flex;align-items:center;gap:8px}
+#fsPrompt{display:flex;align-items:center;gap:8px}
+#fsPrompt .ic{width:17px;height:17px}
+.card{border:1px solid rgba(255,255,255,.14);border-radius:24px;
+  background:linear-gradient(165deg,rgba(24,34,48,.88),rgba(7,11,17,.92));
+  box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(14px)}
+.btn{border:1px solid rgba(255,255,255,.16);border-radius:16px;
+  background:linear-gradient(180deg,rgba(52,68,88,.75),rgba(16,24,34,.85));
+  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.18)} .btn:active{transform:scale(.975)}
+.btn.primary{background:linear-gradient(180deg,#2ea8e0,#0d5f8c);border-color:rgba(140,220,255,.55)}
+.btn.red{background:linear-gradient(180deg,#e0342c,#8c120c);border-color:rgba(255,150,140,.5)}
+input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:13px!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
 .icon-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);
   background:radial-gradient(circle at 50% 30%,rgba(90,120,150,.5),rgba(8,13,20,.82) 75%);
   color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;
@@ -239,11 +259,11 @@ body.touch-on .driver .speed{font-size:22px}
 </div>
 
 <div id="sysBtns" class="hidden">
-  <button class="icon-btn" id="btnFs" title="Fullscreen (F)">⛶</button>
-  <button class="icon-btn" id="btnChat" title="Chat (Enter)">💬<span class="badge hidden" id="chatBadge">0</span></button>
-  <button class="icon-btn" id="btnVoice" title="Voice chat (V)">🎙️</button>
-  <button class="icon-btn" id="btnSound" title="Sound (M)">🔊</button>
-  <button class="icon-btn" id="btnPause" title="Pause (Esc)">⏸️</button>
+  <button class="icon-btn" id="btnFs" title="Fullscreen (F)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+  <button class="icon-btn" id="btnChat" title="Chat (Enter)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span class="badge hidden" id="chatBadge">0</span></button>
+  <button class="icon-btn" id="btnVoice" title="Voice chat (V)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></button>
+  <button class="icon-btn" id="btnSound" title="Sound (M)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+  <button class="icon-btn" id="btnPause" title="Pause (Esc)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
 </div>
 
 <!-- touch controls -->
@@ -256,7 +276,7 @@ body.touch-on .driver .speed{font-size:22px}
 </div>
 
 <div id="countdown" class="hidden">3</div>
-<button id="fsPrompt" class="hidden">⛶&nbsp; Fullscreen</button>
+<button id="fsPrompt" class="hidden"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Fullscreen</span></button>
 <div id="toast"></div>
 
 <!-- MENU -->
@@ -291,19 +311,19 @@ body.touch-on .driver .speed{font-size:22px}
           <select id="gfxSel"><option value="auto" selected>Auto</option><option value="high">High</option><option value="low">Smooth / Low</option></select>
         </div>
       </div>
-      <button class="btn primary" id="btnSingle">Single Player <small>duel vs AI</small></button>
+      <button class="btn primary" id="btnSingle"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15l13-7.5Z"/></svg><span>Single Player</span><small>duel vs AI</small></button>
       <div class="row">
-        <button class="btn" id="btnCreate">Create Room</button>
-        <button class="btn" id="btnJoinShow">Join Room</button>
+        <button class="btn" id="btnCreate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Create Room</span></button>
+        <button class="btn" id="btnJoinShow"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg><span>Join Room</span></button>
       </div>
       <div id="joinBox" class="hidden">
         <div class="field"><label>Room code</label>
           <input id="joinCode" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off"></div>
-        <button class="btn red" id="btnJoin">Join Race →</button>
+        <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v12 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
-        ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
+        v13 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
   </div>
@@ -312,24 +332,24 @@ body.touch-on .driver .speed{font-size:22px}
 <!-- LOBBY -->
 <div class="overlay hidden" id="lobby">
   <div class="card">
-    <h2 class="panel-title">🌐 Race Room</h2>
+    <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span>Race Room</span></h2>
     <p class="panel-sub" id="lobbySub">Share the code or link — friends join straight into this race.</p>
     <div class="lobby-code" id="lobbyCode">------</div>
     <div class="row">
-      <button class="btn" id="btnCopyCode">📋 Copy Code</button>
-      <button class="btn" id="btnCopyLink">🔗 Copy Invite Link</button>
+      <button class="btn" id="btnCopyCode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy Code</span></button>
+      <button class="btn" id="btnCopyLink"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Copy Invite Link</span></button>
     </div>
     <div class="player-list" id="playerList"></div>
     <div class="field" id="lobbyLapsBox">
       <label>Laps (host)</label>
       <select id="lobbyLaps"><option value="1">1 lap</option><option value="3" selected>3 laps</option><option value="5">5 laps</option></select>
     </div>
-    <button class="btn primary" id="btnStartRace">🏁 Start Race</button>
+    <button class="btn primary" id="btnStartRace"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Start Race</span></button>
     <p class="panel-sub" id="lobbyWait" style="text-align:center"></p>
     <div class="row">
-      <button class="btn" id="btnLobbyChat">💬 Chat</button>
-      <button class="btn" id="btnLobbyVoice">🎙️ Voice: Off</button>
-      <button class="btn" id="btnLeave">🚪 Leave</button>
+      <button class="btn" id="btnLobbyChat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Chat</span></button>
+      <button class="btn" id="btnLobbyVoice"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg><span id="voiceLabel">Voice: Off</span></button>
+      <button class="btn" id="btnLeave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>Leave</span></button>
     </div>
   </div>
 </div>
@@ -337,33 +357,33 @@ body.touch-on .driver .speed{font-size:22px}
 <!-- PAUSE -->
 <div class="overlay hidden" id="pause">
   <div class="card" style="max-width:420px">
-    <h2 class="panel-title">⏸️ Paused</h2>
+    <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span>Paused</span></h2>
     <p class="panel-sub" id="pauseSub"></p>
-    <button class="btn primary" id="btnResume">▶ Resume</button>
-    <button class="btn" id="btnRestart">↻ Restart Race</button>
+    <button class="btn primary" id="btnResume"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15l13-7.5Z"/></svg><span>Resume</span></button>
+    <button class="btn" id="btnRestart"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg><span>Restart Race</span></button>
     <div class="row">
-      <button class="btn" id="btnPauseFs">⛶ Fullscreen</button>
-      <button class="btn" id="btnPauseTouch">👆 Touch: Auto</button>
+      <button class="btn" id="btnPauseFs"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Fullscreen</span></button>
+      <button class="btn" id="btnPauseTouch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v5m0-6.5a1.8 1.8 0 0 1 3.6 0V11m0-5a1.8 1.8 0 0 1 3.6 0v7a7 7 0 0 1-7 7h-1.6a7 7 0 0 1-5.7-3.1L3.4 13a1.9 1.9 0 0 1 3-2.3L9 14"/></svg><span id="touchLabel">Touch: Auto</span></button>
     </div>
-    <button class="btn" id="btnQuit">🚪 Quit to Menu</button>
+    <button class="btn" id="btnQuit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>Quit to Menu</span></button>
   </div>
 </div>
 
 <!-- RESULTS -->
 <div class="overlay hidden" id="results">
   <div class="card" style="max-width:480px">
-    <h2 class="panel-title" id="resultTitle">🏆 Race Result</h2>
+    <h2 class="panel-title" id="resultTitle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg><span>Race Result</span></h2>
     <p class="panel-sub" id="resultSub"></p>
     <div id="resultList"></div>
-    <button class="btn primary" id="btnRematch">↻ Race Again</button>
-    <button class="btn" id="btnResultMenu">🚪 Back to Menu</button>
+    <button class="btn primary" id="btnRematch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg><span>Race Again</span></button>
+    <button class="btn" id="btnResultMenu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>Back to Menu</span></button>
   </div>
 </div>
 
 <!-- CHAT -->
 <div id="chatPanel">
-  <div id="chatHead"><b>💬 Race Chat</b><span id="chatRoom" style="color:#9fb0bd;font-size:12px"></span>
-    <button class="icon-btn" id="btnChatClose" style="margin-left:auto;width:36px;height:36px">✕</button></div>
+  <div id="chatHead"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Race Chat</span></b><span id="chatRoom" style="color:#9fb0bd;font-size:12px"></span>
+    <button class="icon-btn" id="btnChatClose" style="margin-left:auto;width:36px;height:36px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="chatMsgs"></div>
   <form id="chatForm"><input id="chatInput" maxlength="200" placeholder="Type a message…" autocomplete="off">
     <button id="chatSend" type="submit">Send</button></form>
@@ -1040,12 +1060,12 @@ let gamepadIndex=null, gamepadName='';
 addEventListener('gamepadconnected',e=>{
   gamepadIndex=e.gamepad.index; gamepadName=e.gamepad.id;
   lastInputKind='gamepad';
-  toast('🎮 Controller connected: '+gamepadName.slice(0,42));
+  toast('Controller connected: '+gamepadName.slice(0,42));
   rumble(0.6,0.6,220);
   refreshHints();
 });
 addEventListener('gamepaddisconnected',e=>{
-  if(e.gamepad.index===gamepadIndex){ gamepadIndex=null; toast('🎮 Controller disconnected'); refreshHints(); }
+  if(e.gamepad.index===gamepadIndex){ gamepadIndex=null; toast('Controller disconnected'); refreshHints(); }
 });
 function pollGamepad(){
   if(gamepadIndex==null) return null;
@@ -1225,7 +1245,7 @@ function finishRace(localRacer){
   const sorted=[...G.racers].sort((a,b)=>
     (a.finishTime??1e9)-(b.finishTime??1e9) || b.totalProgress-a.totalProgress);
   const myPos=sorted.indexOf(G.local)+1;
-  $('resultTitle').textContent = myPos===1?'🏆 P1 — The Winning Move!':'🏁 P'+myPos+' — Race Result';
+  $('resultTitle').querySelector('span').textContent = myPos===1?'P1 — The Winning Move!':'P'+myPos+' — Race Result';
   $('resultSub').textContent = G.racers.length===2
     ? (myPos===1?'You outsmarted your rival into Turn 1. Just like Max, Jeddah 2022.'
                 :'Your rival kept the DRS game. Run it back?')
@@ -1301,11 +1321,11 @@ function refreshHints(){
   if(G.mode==='menu'||G.mode==='lobby') return;
   const chip=t=>`<span class="chip">${t}</span>`;
   if(gamepadIndex!=null){
-    tl.innerHTML=chip('🎮 Left stick — steer')+chip('LT — brake / reverse');
+    tl.innerHTML=chip('Left stick — steer')+chip('LT — brake / reverse');
     tr.innerHTML=chip('RT — gas')+chip('LT brake = drift · B — DRS');
     bc.innerHTML=chip('Y — reset')+chip('Start — pause');
   }else if(lastInputKind==='keyboard'){
-    tl.innerHTML=chip('⌨️ A / D — steer')+chip('S — brake / reverse');
+    tl.innerHTML=chip('A / D — steer')+chip('S — brake / reverse');
     tr.innerHTML=chip('W — gas')+chip('S brake = drift · Shift — DRS');
     bc.innerHTML=chip('R — reset')+chip('F — fullscreen · Enter — chat');
   }
@@ -1390,13 +1410,13 @@ function createRoom(){
   Net.peer=new Peer(id,{debug:0,config:ICE});
   Net.myPeerId=id;
   Net.players=[{peerId:id,name:myDisplayName(),car:G.myCar}];
-  Net.peer.on('open',()=>{ showLobby(); toast('🌐 Room created — share the code!'); });
+  Net.peer.on('open',()=>{ showLobby(); toast('Room created — share the code!'); });
   Net.peer.on('disconnected',()=>{ try{ Net.peer.reconnect(); }catch(e){} });
   Net.peer.on('connection',conn=>hostAccept(conn));
   Net.peer.on('call',call=>answerCall(call));
   Net.peer.on('error',err=>{
     if(err.type==='unavailable-id'){ createRoom(); return; } // code clash, retry
-    toast('⚠️ Connection problem: '+err.type);
+    toast('Connection problem: '+err.type);
   });
   showLobby();
 }
@@ -1406,7 +1426,7 @@ function joinRoom(code){
   netReset();
   Net.mode='guest'; Net.code=code;
   Net.players=[{peerId:'me',name:myDisplayName(),car:G.myCar}];
-  showLobby(); toast('🌐 Connecting to room '+code+'…');
+  showLobby(); toast('Connecting to room '+code+'…');
   Net.peer=new Peer({debug:0,config:ICE});
   let tries=0;
   const tryConnect=()=>{
@@ -1416,26 +1436,32 @@ function joinRoom(code){
     let opened=false;
     conn.on('open',()=>{
       opened=true;
-      conn.send({type:'hello',name:myDisplayName(),car:G.myCar});
+      const hello=()=>{ try{ conn.send({type:'hello',name:myDisplayName(),car:G.myCar}); }catch(e){} };
+      hello();
+      let helloTries=0;
+      const helloTimer=setInterval(()=>{
+        if(Net.players.length>1||++helloTries>8){ clearInterval(helloTimer); return; }
+        hello();
+      },1500);
       showLobby();
     });
     conn.on('data',msg=>guestOnData(msg));
     conn.on('close',()=>{
       if(opened&&(G.mode==='lobby'||G.mode==='racing'||G.mode==='countdown')){
-        toast('🚪 Host left the room'); leaveToMenu();
+        toast('Host left the room'); leaveToMenu();
       }
     });
     setTimeout(()=>{
       if(opened||Net.mode!=='guest') return;
-      if(tries<4){ toast('⏳ Retrying connection ('+tries+'/4)…'); tryConnect(); }
-      else toast('❌ Could not connect — host must keep the room open, check code & internet');
+      if(tries<4){ toast('Retrying connection ('+tries+'/4)…'); tryConnect(); }
+      else toast('Could not connect — host must keep the room open, check code & internet');
     },6000);
   };
   Net.peer.on('open',myId=>{ Net.myPeerId=myId; tryConnect(); });
   Net.peer.on('call',call=>answerCall(call));
   Net.peer.on('error',err=>{
-    if(err.type==='peer-unavailable'){ if(tries>=4) toast('❌ Room not found — host must keep the room open'); }
-    else toast('⚠️ Connection problem: '+err.type);
+    if(err.type==='peer-unavailable'){ if(tries>=4) toast('Room not found — host must keep the room open'); }
+    else toast('Connection problem: '+err.type);
   });
 }
 function hostAccept(conn){
@@ -1444,12 +1470,13 @@ function hostAccept(conn){
   });
   conn.on('data',msg=>{
     if(msg.type==='hello'){
+      if(Net.players.some(p=>p.peerId===conn.peer)){ broadcastPlayers(); return; }
       if(Net.players.length>=8){ conn.send({type:'full'}); setTimeout(()=>conn.close(),400); return; }
       Net.players.push({peerId:conn.peer,name:String(msg.name||'Racer').slice(0,16),
         car:msg.car==='LEC'?'LEC':'VER'});
       broadcastPlayers();
-      addChat(null,msg.name+' joined the room 🏎️',true);
-      Net.broadcast({type:'chat',name:null,text:msg.name+' joined the room 🏎️',sys:true},conn.peer);
+      addChat(null,msg.name+' joined the room',true);
+      Net.broadcast({type:'chat',name:null,text:msg.name+' joined the room',sys:true},conn.peer);
       if(Net.voiceOn) callPeer(conn.peer);
       refreshLobby();
     }else if(msg.type==='chat'){
@@ -1472,7 +1499,7 @@ function hostAccept(conn){
       Net.broadcast({type:'chat',name:null,text:p.name+' left',sys:true}); }
     broadcastPlayers(); refreshLobby();
     const r=G.racers.find(r=>r.peerId===conn.peer);
-    if(r) toast('🚪 '+r.name+' disconnected');
+    if(r) toast(''+r.name+' disconnected');
   });
 }
 function guestOnData(msg){
@@ -1480,11 +1507,11 @@ function guestOnData(msg){
   else if(msg.type==='chat'){ addChat(msg.name,msg.text,msg.sys); }
   else if(msg.type==='start'){
     hideAllOverlays(); setupMultiRace(msg.players,msg.laps);
-    toast('🏁 Race starting!');
+    toast('Race starting!');
   }
   else if(msg.type==='state'){ applyRemoteState(msg.from,msg); }
   else if(msg.type==='finish'){ applyRemoteFinish(msg.from,msg.time); }
-  else if(msg.type==='full'){ toast('❌ Room is full (8 racers)'); leaveToMenu(); }
+  else if(msg.type==='full'){ toast('Room is full (8 racers)'); leaveToMenu(); }
   else if(msg.type==='results'){ /* host finished; local results already shown on own finish */ }
 }
 Net.broadcast=function(msg,exceptPeerId=null){
@@ -1530,7 +1557,7 @@ function applyRemoteState(peerId,msg){
 }
 function applyRemoteFinish(peerId,time){
   const r=G.racers.find(r=>r.peerId===peerId);
-  if(r&&!r.finished){ r.finished=true; r.finishTime=time; toast('🏁 '+r.name+' finished '+fmtTime(time)); }
+  if(r&&!r.finished){ r.finished=true; r.finishTime=time; toast(''+r.name+' finished '+fmtTime(time)); }
 }
 function updateRemote(r,dt){
   // interpolate ~120 ms behind the newest packet
@@ -1557,17 +1584,17 @@ function updateRemote(r,dt){
 
 /* ---------------- voice chat (WebRTC mesh) ---------------- */
 async function toggleVoice(){
-  if(Net.voiceOn){ stopVoice(); toast('🎙️ Voice off'); refreshVoiceBtns(); return; }
-  if(Net.mode==='off'){ toast('🎙️ Voice works inside an online room'); return; }
+  if(Net.voiceOn){ stopVoice(); toast('Voice off'); refreshVoiceBtns(); return; }
+  if(Net.mode==='off'){ toast('Voice works inside an online room'); return; }
   try{
     Net.micStream=await navigator.mediaDevices.getUserMedia({
       audio:{echoCancellation:true,noiseSuppression:true},video:false});
   }catch(e){
-    toast('🎙️ Mic blocked — allow microphone permission (needs https link)');
+    toast('Mic blocked — allow microphone permission (needs https link)');
     return;
   }
   Net.voiceOn=true; refreshVoiceBtns();
-  toast('🎙️ Voice on — everyone in the room can hear you');
+  toast('Voice on — everyone in the room can hear you');
   for(const p of Net.players){
     if(p.peerId!==Net.myPeerId) callPeer(p.peerId);
   }
@@ -1609,7 +1636,7 @@ function stopVoice(){
 }
 function refreshVoiceBtns(){
   $('btnVoice').classList.toggle('on',Net.voiceOn);
-  $('btnLobbyVoice').textContent='🎙️ Voice: '+(Net.voiceOn?'On':'Off');
+  $('voiceLabel').textContent='Voice: '+(Net.voiceOn?'On':'Off');
 }
 
 /* ---------------- chat ---------------- */
@@ -1682,10 +1709,10 @@ async function copyText(text,msg){
   try{ await navigator.clipboard.writeText(text); toast(msg); }
   catch(e){ toast(text,5000); }
 }
-$('btnCopyCode').onclick=()=>copyText(Net.code,'📋 Room code copied: '+Net.code);
+$('btnCopyCode').onclick=()=>copyText(Net.code,'Room code copied: '+Net.code);
 $('btnCopyLink').onclick=()=>{
   const url=location.origin+location.pathname+'?room='+Net.code;
-  copyText(url,'🔗 Invite link copied — send it to your friend');
+  copyText(url,'Invite link copied — send it to your friend');
 };
 $('btnStartRace').onclick=()=>{ AudioSys.init(); hostStartRace(); };
 $('btnLeave').onclick=leaveToMenu;
@@ -1726,7 +1753,7 @@ $('btnQuit').onclick=leaveToMenu;
 $('btnPauseFs').onclick=()=>goFullscreen(true);
 $('btnPauseTouch').onclick=()=>{
   touchMode=touchMode==='auto'?'on':touchMode==='on'?'off':'auto';
-  $('btnPauseTouch').textContent='👆 Touch: '+touchMode[0].toUpperCase()+touchMode.slice(1);
+  $('touchLabel').textContent='Touch: '+touchMode[0].toUpperCase()+touchMode.slice(1);
   updateTouchVisibility();
 };
 $('btnRematch').onclick=()=>{
@@ -1762,8 +1789,8 @@ $('btnSound').onclick=toggleSound;
 $('btnPause').onclick=()=>togglePause();
 function toggleSound(){
   AudioSys.init(); AudioSys.muted=!AudioSys.muted;
-  $('btnSound').textContent=AudioSys.muted?'🔇':'🔊';
-  toast(AudioSys.muted?'🔇 Sound off':'🔊 Sound on');
+  $('btnSound').style.opacity=AudioSys.muted?.45:1;
+  toast(AudioSys.muted?'Sound off':'Sound on');
 }
 function handleHotkey(code){
   if(code==='KeyF') goFullscreen(true);
@@ -1898,7 +1925,7 @@ function frame(now){
             ?{type:'finish',from:Net.myPeerId,time:G.raceTime}
             :{type:'finish',time:G.raceTime});
           finishRace(r);
-        }else toast('🏁 '+r.name+' finished '+fmtTime(G.raceTime));
+        }else toast(''+r.name+' finished '+fmtTime(G.raceTime));
       }
     }
     sendMyState(now);
@@ -1936,7 +1963,7 @@ Object.defineProperty(Racer.prototype,'onLapCross',{value:function(){
   const lapTime=G.raceTime-this.lapStart;
   if(this.lap>1&&lapTime>8){
     if(!this.bestLap||lapTime<this.bestLap) this.bestLap=lapTime;
-    if(this.isLocal) toast('⏱️ Lap '+(this.lap-1)+': '+fmtTime(lapTime)+
+    if(this.isLocal) toast('Lap '+(this.lap-1)+': '+fmtTime(lapTime)+
       (this.lap===G.laps?' · Final lap!':''));
   }
   this.lapStart=G.raceTime;
@@ -1953,7 +1980,7 @@ const roomParam=new URLSearchParams(location.search).get('room');
 if(roomParam){
   $('joinBox').classList.remove('hidden');
   $('joinCode').value=roomParam.toUpperCase().slice(0,6);
-  toast('🔑 Invite found — tap Join Race!');
+  toast('Invite found — tap Join Race!');
 }
 addEventListener('pointerdown',()=>AudioSys.init(),{once:true});
 </script>
