@@ -293,7 +293,7 @@ body.touch-on .driver .speed{font-size:22px}
         <button class="btn red" id="btnJoin">Join Race →</button>
       </div>
       <p class="menu-foot">
-        v7 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v8 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -460,7 +460,7 @@ const START_I = 0; // samples[0] sits on the start/finish line
 function ribbonGeo(i0,i1,offA,offB,y,step=1){
   // flat ribbon between lateral offsets offA..offB for sample range (wraps)
   const pos=[], uv=[], idx=[]; let vi=0;
-  const count = ((i1-i0)%N+N)%N;
+  const count = (i1-i0)>=N ? N : ((i1-i0)%N+N)%N;
   for(let k=0;k<=count;k+=step){
     const s=samples[(i0+k)%N];
     pos.push(s.p.x+s.n.x*offA, y, s.p.z+s.n.z*offA, s.p.x+s.n.x*offB, y, s.p.z+s.n.z*offB);
@@ -523,7 +523,7 @@ function buildTrack(){
   const white=new THREE.MeshBasicMaterial({color:0xffffff, toneMapped:false});
   // edge lines
   for(const side of [-1,1]){
-    const line=new THREE.Mesh(ribbonGeo(0,N,side*(HALF_W-0.28),side*(HALF_W-0.04),0.02),white);
+    const line=new THREE.Mesh(ribbonGeo(0,N,side*(HALF_W-0.28),side*(HALF_W-0.04),0.11),white);
     g.add(line);
   }
   // kerbs (red/white) where the track bends
@@ -532,19 +532,19 @@ function buildTrack(){
   for(let i=0;i<N;i+=2){
     if(Math.abs(samples[i].curv)<0.0045) continue;
     for(const side of [-1,1]){
-      const seg=new THREE.Mesh(ribbonGeo(i,i+2,side*HALF_W,side*(HALF_W+0.26),0.015),
+      const seg=new THREE.Mesh(ribbonGeo(i,i+2,side*HALF_W,side*(HALF_W+0.26),0.1),
         ((i/2)|0)%2?kerbRed:kerbWht);
       seg.receiveShadow=true; g.add(seg);
     }
   }
   // teal runoff + purple edge along the main straight (start area)
-  const teal=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.1,HALF_W+0.44,0.005),
+  const teal=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.1,HALF_W+0.44,0.1),
     new THREE.MeshBasicMaterial({color:0x22c9b4, toneMapped:false}));
   teal.receiveShadow=true; g.add(teal);
-  const purple=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.44,HALF_W+0.56,0.01),
+  const purple=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.44,HALF_W+0.56,0.11),
     new THREE.MeshBasicMaterial({color:0xa843bd, toneMapped:false}));
   g.add(purple);
-  const purple2=new THREE.Mesh(ribbonGeo(N-90,60,-HALF_W-0.42,-HALF_W-0.3,0.01),
+  const purple2=new THREE.Mesh(ribbonGeo(N-90,60,-HALF_W-0.42,-HALF_W-0.3,0.11),
     new THREE.MeshStandardMaterial({color:0x7a2a8c,roughness:.9}));
   g.add(purple2);
 
@@ -553,7 +553,7 @@ function buildTrack(){
   const lineGroup=new THREE.Group();
   const lineMesh=new THREE.Mesh(new THREE.PlaneGeometry(HALF_W*2,0.55),new THREE.MeshBasicMaterial({color:0xcfd4d8}));
   lineMesh.rotation.x=-Math.PI/2; lineGroup.add(lineMesh);
-  lineGroup.position.set(s0.p.x,0.03,s0.p.z);
+  lineGroup.position.set(s0.p.x,0.12,s0.p.z);
   lineGroup.rotation.y=Math.atan2(s0.t.x,s0.t.z);
   g.add(lineGroup);
   for(let r=0;r<6;r++) for(const side of [-1,1]){
@@ -565,13 +565,13 @@ function buildTrack(){
     const m3=new THREE.Mesh(new THREE.PlaneGeometry(0.16,3.8),
       white);
     m3.rotation.x=-Math.PI/2; m3.position.x=side>0?0.85:-0.85; slot.add(m3);
-    slot.position.set(si.p.x+si.n.x*side*2.9,0.025,si.p.z+si.n.z*side*2.9);
+    slot.position.set(si.p.x+si.n.x*side*2.9,0.12,si.p.z+si.n.z*side*2.9);
     slot.rotation.y=Math.atan2(si.t.x,si.t.z);
     g.add(slot);
   }
 
   // low walls + catch fencing both sides
-  const wallMat=new THREE.MeshBasicMaterial({color:0xb8c0c6,side:THREE.DoubleSide,toneMapped:false});
+  const wallMat=new THREE.MeshBasicMaterial({color:0x8f979e,side:THREE.DoubleSide,toneMapped:false});
   for(const side of [-1,1]){
     const wall=new THREE.Mesh(wallGeo(side*(HALF_W+1.55),0.55),wallMat);
     wall.receiveShadow=true; g.add(wall);
