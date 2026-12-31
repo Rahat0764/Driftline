@@ -322,7 +322,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v16 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v17 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -1418,7 +1418,32 @@ function mqConnect(onReady){
       guestOnData(env.msg);
     }
   };
-  Net.mq.onerror=()=>{ /* EventSource auto-reconnects */ };
+  Net.mq.onerror=()=>{ /* EventSource auto-reconnects; polling fallback below */ };
+  // polling fallback if SSE is blocked by the network/browser
+  let since=Math.floor(Date.now()/1000)-15;
+  clearInterval(Net.pollTimer);
+  Net.pollTimer=setInterval(async()=>{
+    if(Net.mode==='off'){ clearInterval(Net.pollTimer); return; }
+    try{
+      const r=await fetch('https://ntfy.sh/'+mqTopic(kind)+'/json?poll=1&since='+since);
+      if(!r.ok) return;
+      const text=await r.text();
+      for(const line of text.split('\n')){
+        if(!line.trim()) continue;
+        let outer; try{ outer=JSON.parse(line); }catch(e){ continue; }
+        if(outer.time) since=Math.max(since,outer.time);
+        if(outer.event!=='message'||!outer.message) continue;
+        let env; try{ env=JSON.parse(outer.message); }catch(e){ continue; }
+        if(!env||env.from===Net.myPeerId) continue;
+        if(env.uid){ if(seenMsgs.has(env.uid)) continue; seenMsgs.add(env.uid); }
+        if(Net.mode==='host') hostOnGuest(env.from,env.msg);
+        else if(Net.mode==='guest'){
+          if(env.msg.except&&env.msg.except===Net.myPeerId) continue;
+          guestOnData(env.msg);
+        }
+      }
+    }catch(e){}
+  },2000);
 }
 function voicePeer(){
   try{
@@ -1435,7 +1460,7 @@ function netReset(){
     else if(Net.mode==='guest') mqPublish('h',{type:'bye'});
     try{ Net.mq.close(); }catch(e){}
   }
-  clearInterval(Net.heartbeat);
+  clearInterval(Net.heartbeat); clearInterval(Net.pollTimer);
   try{ Net.peer?.destroy(); }catch(e){}
   Net.mode='off'; Net.peer=null; Net.mq=null; Net.connected=false;
   Net.myPeerId=null; Net.code=null; Net.players=[];
