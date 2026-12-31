@@ -20,7 +20,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #game{position:fixed;inset:0}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
   background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(0,0,0,.62) 100%)}
-#grade{position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:overlay;opacity:.55;
+#grade{display:none;position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:overlay;opacity:.55;
   background:linear-gradient(180deg,rgba(30,60,110,.55),transparent 45%,rgba(255,150,40,.35))}
 canvas{display:block}
 button{font-family:inherit;cursor:pointer}
@@ -294,6 +294,10 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 #drsBadge{display:none!important}
 #driftPop{display:none!important}
 #toast{top:auto;bottom:calc(64px + var(--safe-b));font-size:13px;padding:8px 16px;opacity:.95}
+
+.driver{background:none!important;backdrop-filter:none!important;padding:0!important}
+.driver .who{display:none!important}
+.driver .avatar{width:54px;height:54px}
 </style>
 </head>
 <body>
@@ -350,7 +354,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Aria
 <div class="overlay" id="menu">
   <div class="card" id="menuCard">
     <h1 class="title"><span class="max">MAX</span> <span class="vs">vs</span> <span class="cha">CHARLES</span></h1>
-    <div class="subtitle">THE WINNING MOVE · v26</div>
+    <div class="subtitle">THE WINNING MOVE · v27</div>
         <div class="menu-box">
       <div class="field" style="margin-top:2px">
         
@@ -602,8 +606,8 @@ function buildTrack(){
   tex.wrapS=THREE.ClampToEdgeWrapping; tex.wrapT=THREE.RepeatWrapping;
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0.05),
-    new THREE.MeshStandardMaterial({map:tex,roughnessMap:tex,roughness:.62,metalness:.08,
-      color:0xd2d7dc,emissive:0x565e66,emissiveMap:tex,emissiveIntensity:.62,side:THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map:tex,roughnessMap:tex,roughness:.38,metalness:.12,
+      color:0x8b9096,emissive:0x2e3236,emissiveMap:tex,emissiveIntensity:.5,side:THREE.DoubleSide}));
   asphalt.receiveShadow=true; g.add(asphalt);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
@@ -664,14 +668,14 @@ function buildTrack(){
   }
   posts.count=pi; g.add(posts);
   // continuous pale catch fencing + rails
-  const fenceMat=new THREE.MeshBasicMaterial({color:0xc3ccd2,transparent:true,opacity:.06,
+  const fenceMat=new THREE.MeshBasicMaterial({color:0xc3ccd2,transparent:true,opacity:.16,
     side:THREE.DoubleSide,depthWrite:false});
   for(const side of [-1,1]){
     g.add(new THREE.Mesh(wallGeo(side*(HALF_W+1.45),2.7),fenceMat));
   }
 
-  // procedural instanced city around the circuit (night Jeddah)
-  {
+  // city removed: reference is black void
+  if(false) {
     const wc=document.createElement('canvas'); wc.width=128; wc.height=256;
     const wx=wc.getContext('2d'); wx.fillStyle='#141a22'; wx.fillRect(0,0,128,256);
     for(let y=8;y<248;y+=14) for(let x=8;x<120;x+=14){
@@ -750,6 +754,13 @@ function buildTrack(){
       board.lookAt(sm.p.x-sm.t.x*8,1.15,sm.p.z-sm.t.z*8);
       g.add(board);
     }
+  }
+  for(const side of [-1,1]) for(const h of [0.9,1.8,2.7]){
+    const pts=[];
+    for(let i=0;i<=N;i+=3){ const sm=samples[i%N];
+      pts.push(new THREE.Vector3(sm.p.x+sm.n.x*side*(HALF_W+1.45),h,sm.p.z+sm.n.z*side*(HALF_W+1.45))); }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:0xd7dde2,transparent:true,opacity:.75})));
   }
   // floodlight poles with soft glow pools
   const poleMat=new THREE.MeshStandardMaterial({color:0xb9c0c6,roughness:.5,metalness:.6});
@@ -997,7 +1008,7 @@ class Racer{
     if(colorOverride!=null){ base.body=colorOverride; base.trail=colorOverride; }
     this.livery=base;
     const built=buildCar(base);
-    this.group=built.group; this.group.scale.setScalar(1.7); this.wheels=built.wheels; this.drsFlap=built.drsFlap; this.rain=built.rain;
+    this.group=built.group; this.group.scale.setScalar(1.95); this.wheels=built.wheels; this.drsFlap=built.drsFlap; this.rain=built.rain;
     if(false) this.group.add(nameSprite(name,'#'+new THREE.Color(base.trail).getHexString()));
     scene.add(this.group);
     this.trail=new Trail(base.trail);
