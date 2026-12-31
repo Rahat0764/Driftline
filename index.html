@@ -26,8 +26,10 @@ input,select{font-family:inherit}
 .hidden{display:none!important}
 
 /* ---------- generic panels / buttons ---------- */
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;
+.overlay{position:fixed;inset:0;display:flex;z-index:30;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
   background:radial-gradient(ellipse at 50% 38%,rgba(10,18,28,.25),rgba(0,0,0,.72) 78%);padding:14px}
+.overlay>.card{margin:auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);
   box-shadow:0 24px 70px rgba(0,0,0,.65);padding:22px 24px;max-width:640px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none}
 .card::-webkit-scrollbar{display:none}
@@ -48,7 +50,7 @@ input,select{font-family:inherit}
 .code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-weight:800;font-size:20px!important}
 
 /* ---------- menu ---------- */
-#menuCard{max-width:540px;text-align:center;background:transparent;border:none;box-shadow:none;backdrop-filter:none;overflow:visible}
+#menuCard{max-width:540px;text-align:center;background:transparent;border:none;box-shadow:none;backdrop-filter:none;overflow:visible;max-height:none}
 .title{font-size:clamp(26px,4.6vw,44px);font-weight:900;font-style:italic;letter-spacing:.01em;line-height:1.02;
   text-shadow:0 4px 30px rgba(0,0,0,.9);margin:0}
 .title .vs{color:var(--mut);font-size:.55em;vertical-align:.18em}
@@ -73,6 +75,9 @@ kbd{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);bord
 .lobby-code{font-size:clamp(30px,6vw,44px);font-weight:900;letter-spacing:.3em;text-align:center;text-indent:.3em;
   background:rgba(0,0,0,.5);border:1px dashed rgba(255,255,255,.3);border-radius:14px;padding:10px 4px;margin:6px 0}
 .player-list{margin:10px 0}
+.kick-btn{margin-left:8px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,120,110,.55);
+  background:rgba(160,25,18,.28);color:#ffb3ad;font-size:11px;font-weight:800;letter-spacing:.04em}
+.kick-btn:active{transform:scale(.96)}
 .player-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);
   border-radius:11px;margin:6px 0;background:rgba(0,0,0,.35);font-weight:600}
 .player-row .dot{width:14px;height:14px;border-radius:4px;flex:none}
@@ -288,7 +293,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
     <div class="menu-box">
       <div class="field" style="margin-top:2px">
         <label>Your name</label>
-        <input id="playerName" maxlength="16" placeholder="Rahat" autocomplete="off">
+        <input id="playerName" maxlength="16" placeholder="Your name" autocomplete="off">
       </div>
       <label style="display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#9fb0bd;margin-bottom:6px">YOUR CAR</label>
       <div class="car-pick">
@@ -322,7 +327,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v17 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v18 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -1185,11 +1190,11 @@ const G={
   laps:3, raceTime:0, countdownEnd:0, paused:false,
   driftScore:0, driftChain:0, lastDriftAt:0,
   camHeading:0, menuAngle:0,
-  myCar:'VER', myName:'Rahat',
+  myCar:'VER', myName:'',
 };
 function myDisplayName(){
   const v=$('playerName').value.trim();
-  return v||'Rahat';
+  return v||'Racer';
 }
 function clearRacers(){ for(const r of G.racers) r.dispose(); G.racers=[]; G.local=null; G.rival=null; }
 
@@ -1453,6 +1458,12 @@ function voicePeer(){
     Net.peer.on('error',()=>{});
   }catch(e){}
 }
+function saveSession(){
+  try{ localStorage.setItem('mvc-session',JSON.stringify({
+    mode:Net.mode,code:Net.code,myPeerId:Net.myPeerId,
+    name:$('playerName').value.trim(),car:G.myCar})); }catch(e){}
+}
+function clearSession(){ try{ localStorage.removeItem('mvc-session'); }catch(e){} }
 function netReset(){
   stopVoice();
   if(Net.mq){
@@ -1465,10 +1476,11 @@ function netReset(){
   Net.mode='off'; Net.peer=null; Net.mq=null; Net.connected=false;
   Net.myPeerId=null; Net.code=null; Net.players=[];
 }
-function createRoom(){
+function createRoom(restore=null){
   netReset();
-  Net.mode='host'; Net.code=makeCode();
-  Net.myPeerId='mvc-'+Net.code.toLowerCase()+'-'+Math.random().toString(36).slice(2,7);
+  Net.mode='host'; Net.code=restore?.code||makeCode();
+  Net.myPeerId=restore?.myPeerId||('mvc-'+Net.code.toLowerCase()+'-'+Math.random().toString(36).slice(2,7));
+  saveSession();
   Net.players=[{peerId:Net.myPeerId,name:myDisplayName(),car:G.myCar}];
   voicePeer();
   mqConnect(()=>{
@@ -1479,12 +1491,13 @@ function createRoom(){
   Net.heartbeat=setInterval(()=>{ if(Net.mode==='host'&&G.mode==='lobby') broadcastPlayers(); },4000);
   showLobby();
 }
-function joinRoom(code){
+function joinRoom(code,restore=null){
   code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length<4){ toast('Enter the 6-letter room code'); return; }
   netReset();
   Net.mode='guest'; Net.code=code;
-  Net.myPeerId='mvc-g-'+Math.random().toString(36).slice(2,10);
+  Net.myPeerId=restore?.myPeerId||('mvc-g-'+Math.random().toString(36).slice(2,10));
+  saveSession();
   Net.players=[{peerId:Net.myPeerId,name:myDisplayName(),car:G.myCar}];
   voicePeer();
   showLobby(); toast('Connecting to room '+code+'…');
@@ -1532,7 +1545,9 @@ function hostOnGuest(from,msg){
 }
 function guestOnData(msg){
   if(msg.type==='players'){ const was=Net.players.length; Net.players=msg.players; refreshLobby();
-    if(was<=1&&Net.players.length>1) toast('Connected — you are in the room'); }
+    if(was<=1&&Net.players.length>1) toast('Connected — you are in the room');
+    if(!Net.players.some(p=>p.peerId===Net.myPeerId))
+      mqPublish('h',{type:'hello',name:myDisplayName(),car:G.myCar}); }
   else if(msg.type==='chat'){ addChat(msg.name,msg.text,msg.sys); }
   else if(msg.type==='start'){
     hideAllOverlays(); setupMultiRace(msg.players,msg.laps);
@@ -1542,6 +1557,7 @@ function guestOnData(msg){
   else if(msg.type==='finish'){ applyRemoteFinish(msg.from,msg.time); }
   else if(msg.type==='full'){ if(msg.to===Net.myPeerId){ toast('Room is full (8 racers)'); leaveToMenu(); } }
   else if(msg.type==='hostbye'){ toast('Host left the room'); leaveToMenu(); }
+  else if(msg.type==='kick'){ if(msg.to===Net.myPeerId){ toast('Host removed you from the room'); leaveToMenu(); } }
   else if(msg.type==='results'){ /* host finished; local results already shown on own finish */ }
 }
 Net.broadcast=function(msg,exceptPeerId=null){
@@ -1712,8 +1728,18 @@ function refreshLobby(){
     return `<div class="player-row">
       <span class="dot" style="background:#${new THREE.Color(liv.body).getHexString()};border:2px solid #${new THREE.Color(liv.trail).getHexString()}"></span>
       ${escapeHtml(p.name)} <small style="color:#9fb0bd">${p.car}</small>
-      <span class="tag">${i===0?'HOST':''}${p.peerId===Net.myPeerId?' · YOU':''}</span></div>`;
+      <span class="tag">${(Net.mode==='host'?i===0:(Net.players.length>1&&i===0))?'HOST':''}${p.peerId===Net.myPeerId?' · YOU':''}</span>
+      ${Net.mode==='host'&&p.peerId!==Net.myPeerId?`<button class="kick-btn" data-kick="${p.peerId}" title="Remove player">Remove</button>`:''}
+      </div>`;
   }).join('')||'<p class="panel-sub">Connecting…</p>';
+  document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{
+    const pid=b.getAttribute('data-kick');
+    const p=Net.players.find(x=>x.peerId===pid);
+    Net.players=Net.players.filter(x=>x.peerId!==pid);
+    Net.broadcast({type:'kick',to:pid});
+    broadcastPlayers(); refreshLobby();
+    toast('Removed '+(p?p.name:'player')+' from the room');
+  });
   const isHost=Net.mode==='host';
   $('btnStartRace').style.display=isHost?'':'none';
   $('lobbyLapsBox').style.display=isHost?'':'none';
@@ -1726,7 +1752,18 @@ function refreshLobby(){
       :'Connecting to the host… keep this screen open.');
 }
 function leaveToMenu(){
+  clearSession();
   netReset(); clearRacers(); setupMenuScene();
+try{
+  const sess=JSON.parse(localStorage.getItem('mvc-session')||'null');
+  const invite=new URLSearchParams(location.search).get('room');
+  if(sess&&sess.code&&(!invite||invite.toUpperCase()===sess.code)){
+    if(sess.name) $('playerName').value=sess.name;
+    if(sess.car==='LEC') $('pickLec').click();
+    if(sess.mode==='host') createRoom(sess);
+    else if(sess.mode==='guest') joinRoom(sess.code,sess);
+  }
+}catch(e){}
   G.mode='menu'; G.paused=false;
   
   hideAllOverlays(); showRaceUI(false);
