@@ -81,15 +81,15 @@ h2.panel-title{margin:0 0 4px;font-size:24px;font-style:italic;font-weight:900}
 
 /* ---------- HUD (like the video) ---------- */
 #hud{position:fixed;inset:0;z-index:20;pointer-events:none}
-.driver{position:absolute;bottom:calc(12px + var(--safe-b));width:168px}
-.driver.left{left:calc(18px + var(--safe-l))}
+.driver{position:absolute;bottom:calc(14px + var(--safe-b));width:184px}
+.driver.left{left:calc(30px + var(--safe-l))}
 body.touch-on .driver{bottom:calc(206px + var(--safe-b));width:138px}
 body.touch-on .driver .face svg{width:52px;height:41px}
 body.touch-on .driver .speed{font-size:22px}
-.driver.right{right:calc(18px + var(--safe-r));text-align:right}
+.driver.right{right:calc(30px + var(--safe-r));text-align:right}
 .driver.right .face svg{transform:scaleX(-1)}
 .driver .face{line-height:0;filter:drop-shadow(0 3px 8px rgba(0,0,0,.85))}
-.driver .face svg{width:74px;height:58px}
+.driver .face svg{width:94px;height:74px}
 .driver .rule{height:3px;margin:5px 0 4px;border-radius:2px}
 .driver.left .rule{background:linear-gradient(90deg,var(--cyan),transparent)}
 .driver.right .rule{background:linear-gradient(270deg,var(--red),transparent)}
@@ -114,7 +114,7 @@ body.touch-on .driver .speed{font-size:22px}
   font-weight:900;font-style:italic;color:#ffd23e;text-shadow:0 3px 16px rgba(0,0,0,.9);opacity:0;transition:opacity .18s}
 #countdown{position:fixed;inset:0;z-index:26;display:flex;align-items:center;justify-content:center;pointer-events:none;
   font-size:clamp(70px,16vw,150px);font-weight:900;font-style:italic;text-shadow:0 6px 40px rgba(0,0,0,.95)}
-#fsPrompt{position:fixed;bottom:calc(46px + var(--safe-b));left:50%;transform:translateX(-50%);z-index:46;
+#fsPrompt{position:fixed;top:calc(54px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:46;
   padding:11px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.4);
   background:rgba(8,14,22,.82);color:#fff;font-size:15px;font-weight:800;letter-spacing:.03em;
   box-shadow:0 8px 28px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
@@ -397,8 +397,8 @@ scene.background = new THREE.Color(0x030405);
 scene.fog = new THREE.Fog(0x030405, 250, 560);
 const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 900);
 
-scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x0a0d10, 0.42));
-const moon = new THREE.DirectionalLight(0xdfeaf5, 1.65);
+scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x0a0d10, 0.34));
+const moon = new THREE.DirectionalLight(0xdfeaf5, 1.25);
 moon.castShadow = true;
 moon.shadow.mapSize.set(2048,2048);
 moon.shadow.camera.left=-85; moon.shadow.camera.right=85;
@@ -509,11 +509,14 @@ function buildTrack(){
   tex.wrapS=THREE.ClampToEdgeWrapping; tex.wrapT=THREE.RepeatWrapping;
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0),
-    new THREE.MeshBasicMaterial({map:tex, side:THREE.DoubleSide}));
-  asphalt.receiveShadow=true; g.add(asphalt);
+    new THREE.MeshBasicMaterial({color:0x767d84, side:THREE.DoubleSide}));
+  g.add(asphalt);
+  const asphaltCentre=new THREE.Mesh(ribbonGeo(0,N,-HALF_W*0.72,HALF_W*0.72,0.012),
+    new THREE.MeshBasicMaterial({color:0x878e95, side:THREE.DoubleSide}));
+  g.add(asphaltCentre);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
-    new THREE.MeshBasicMaterial({color:0x2e3338}));
+    new THREE.MeshBasicMaterial({color:0x23272c}));
   apron.receiveShadow=true; g.add(apron);
 
   const white=new THREE.MeshBasicMaterial({color:0xf2f2f2});
@@ -528,28 +531,30 @@ function buildTrack(){
   for(let i=0;i<N;i+=2){
     if(Math.abs(samples[i].curv)<0.0045) continue;
     for(const side of [-1,1]){
-      const seg=new THREE.Mesh(ribbonGeo(i,i+2,side*HALF_W,side*(HALF_W+0.34),0.015),
+      const seg=new THREE.Mesh(ribbonGeo(i,i+2,side*HALF_W,side*(HALF_W+0.26),0.015),
         ((i/2)|0)%2?kerbRed:kerbWht);
       seg.receiveShadow=true; g.add(seg);
     }
   }
   // teal runoff + purple edge along the main straight (start area)
-  const teal=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.12,HALF_W+0.62,0.005),
+  const teal=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.1,HALF_W+0.44,0.005),
     new THREE.MeshBasicMaterial({color:0x1fae9f}));
   teal.receiveShadow=true; g.add(teal);
-  const purple=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.62,HALF_W+0.8,0.01),
+  const purple=new THREE.Mesh(ribbonGeo(N-150,190,HALF_W+0.44,HALF_W+0.56,0.01),
     new THREE.MeshBasicMaterial({color:0x8e35a3}));
   g.add(purple);
-  const purple2=new THREE.Mesh(ribbonGeo(N-90,60,-HALF_W-0.55,-HALF_W-0.37,0.01),
+  const purple2=new THREE.Mesh(ribbonGeo(N-90,60,-HALF_W-0.42,-HALF_W-0.3,0.01),
     new THREE.MeshStandardMaterial({color:0x7a2a8c,roughness:.9}));
   g.add(purple2);
 
   // start/finish line + grid slots
   const s0=samples[START_I];
+  const lineGroup=new THREE.Group();
   const lineMesh=new THREE.Mesh(new THREE.PlaneGeometry(HALF_W*2,0.55),new THREE.MeshBasicMaterial({color:0xcfd4d8}));
-  lineMesh.rotation.x=-Math.PI/2;
-  lineMesh.rotation.z=Math.atan2(s0.t.x,s0.t.z)+Math.PI/2;
-  lineMesh.position.set(s0.p.x,0.03,s0.p.z); g.add(lineMesh);
+  lineMesh.rotation.x=-Math.PI/2; lineGroup.add(lineMesh);
+  lineGroup.position.set(s0.p.x,0.03,s0.p.z);
+  lineGroup.rotation.y=Math.atan2(s0.t.x,s0.t.z);
+  g.add(lineGroup);
   for(let r=0;r<6;r++) for(const side of [-1,1]){
     const si=samples[(START_I-14-r*11+N)%N];
     const slot=new THREE.Group();
@@ -567,7 +572,7 @@ function buildTrack(){
   // low walls + catch fencing both sides
   const wallMat=new THREE.MeshBasicMaterial({color:0x9aa3aa,side:THREE.DoubleSide});
   for(const side of [-1,1]){
-    const wall=new THREE.Mesh(wallGeo(side*(HALF_W+1.55),0.7),wallMat);
+    const wall=new THREE.Mesh(wallGeo(side*(HALF_W+1.55),0.55),wallMat);
     wall.receiveShadow=true; g.add(wall);
   }
   const postGeo=new THREE.CylinderGeometry(0.045,0.045,3.4,5);
@@ -582,11 +587,11 @@ function buildTrack(){
   }
   posts.count=pi; g.add(posts);
   // continuous pale catch fencing + rails
-  const fenceMat=new THREE.MeshBasicMaterial({color:0xc3ccd2,transparent:true,opacity:.26,
+  const fenceMat=new THREE.MeshBasicMaterial({color:0xc3ccd2,transparent:true,opacity:.11,
     side:THREE.DoubleSide,depthWrite:false});
   for(const side of [-1,1]){
-    g.add(new THREE.Mesh(wallGeo(side*(HALF_W+1.7),3.35),fenceMat));
-    for(const h of [1.15,2.25,3.35]){
+    g.add(new THREE.Mesh(wallGeo(side*(HALF_W+1.7),2.7),fenceMat));
+    for(const h of [0.95,1.85,2.7]){
       const pts=[];
       for(let i=0;i<=N;i+=4){ const s=samples[i%N];
         pts.push(new THREE.Vector3(s.p.x+s.n.x*side*(HALF_W+1.7),h,s.p.z+s.n.z*side*(HALF_W+1.7))); }
@@ -603,8 +608,8 @@ function buildTrack(){
     gr.addColorStop(0,'rgba(220,238,255,.85)'); gr.addColorStop(1,'rgba(220,238,255,0)');
     x.fillStyle=gr; x.fillRect(0,0,128,128);
     const t=new THREE.CanvasTexture(c); return t; })();
-  for(let i=16;i<N;i+=46){
-    const s=samples[i], side=((i/46)|0)%2?1:-1;
+  for(let i=14;i<N;i+=34){
+    const s=samples[i], side=((i/34)|0)%2?1:-1;
     const px=s.p.x+s.n.x*side*(HALF_W+4.6), pz=s.p.z+s.n.z*side*(HALF_W+4.6);
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.12,15,6),poleMat);
     pole.position.set(px,7.5,pz); g.add(pole);
@@ -615,15 +620,15 @@ function buildTrack(){
     arm.position.set((px+hx)/2,15.05,(pz+hz)/2);
     arm.rotation.z=Math.PI/2; arm.rotation.y=Math.atan2(s.n.x*side,s.n.z*side)+Math.PI/2;
     g.add(arm);
-    const cone=new THREE.Mesh(new THREE.ConeGeometry(9.5,15,20,1,true),
-      new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.055,
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(7,15,20,1,true),
+      new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.035,
         blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     cone.position.set(hx,7.5,hz); g.add(cone);
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
       opacity:.38,depthWrite:false,blending:THREE.AdditiveBlending}));
     glow.scale.set(6.5,6.5,1); glow.position.set(hx,15.1,hz); g.add(glow);
-    const pool=new THREE.Mesh(new THREE.CircleGeometry(15,24),
-      new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.3,depthWrite:false,
+    const pool=new THREE.Mesh(new THREE.CircleGeometry(11,24),
+      new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.2,depthWrite:false,
         blending:THREE.AdditiveBlending}));
     pool.rotation.x=-Math.PI/2; pool.position.set(s.p.x,0.04,s.p.z); g.add(pool);
   }
@@ -633,9 +638,9 @@ buildTrack();
 
 /* ---------------- F1 car builder (faces +Z) ---------------- */
 const LIVERIES = {
-  VER:{code:'VER', name:'Max Verstappen', body:0x0d1730, accent:0xe10600, accent2:0xffc906,
+  VER:{code:'VER', name:'Max Verstappen', body:0x14265c, accent:0xe10600, accent2:0xffc906,
        carbon:0x0a0c10, trail:0x35b6ff, helmet:0xff7a00},
-  LEC:{code:'LEC', name:'Charles Leclerc', body:0xb80000, accent:0x111111, accent2:0xffffff,
+  LEC:{code:'LEC', name:'Charles Leclerc', body:0xd40000, accent:0x111111, accent2:0xffffff,
        carbon:0x0d0d0d, trail:0xff4038, helmet:0xffd23e},
 };
 const EXTRA_COLORS=[0x00b3a6,0xff8a00,0x8a2be2,0x2ee66b,0xff4fa3,0x4f7cff,0xf2f2f2,0xffe14f];
@@ -647,7 +652,7 @@ function box(w,h,d,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0){
 }
 function buildCar(liv){
   const car=new THREE.Group();
-  const body=new THREE.MeshPhysicalMaterial({color:liv.body,roughness:.36,metalness:.1,clearcoat:.45,clearcoatRoughness:.35});
+  const body=new THREE.MeshStandardMaterial({color:liv.body,roughness:.5,metalness:.05});
   const accent=new THREE.MeshStandardMaterial({color:liv.accent,roughness:.4,metalness:.2});
   const accent2=new THREE.MeshStandardMaterial({color:liv.accent2,roughness:.4,metalness:.2});
   const carbon=new THREE.MeshStandardMaterial({color:liv.carbon,roughness:.55,metalness:.35});
@@ -661,7 +666,7 @@ function buildCar(liv){
   car.add(box(1.15,0.07,0.4,accent,0,0.63,-0.55));                    // sidepod top stripe
   // engine cover + shark fin
   car.add(box(0.62,0.5,1.9,body,0,0.68,-1.55));
-  const fin=box(0.06,0.62,1.7,accent,0,0.95,-1.75,-0.1); car.add(fin);
+  const fin=box(0.06,0.62,1.7,body,0,0.95,-1.75,-0.1); car.add(fin);
   // airbox
   car.add(box(0.42,0.42,0.85,carbon,0,0.98,-0.62));
   car.add(box(0.34,0.2,0.1,accent2,0,1.02,-0.18));
@@ -1776,13 +1781,13 @@ function updateCamera(dt){
   // heading-up oblique chase, like the video (travel = up-screen)
   G.camHeading=angLerp(G.camHeading,r.heading,1-Math.exp(-3.4*dt));
   const speedK=clamp(Math.abs(r.fwdSpeed)/90,0,1);
-  const dist=lerp(54,70,speedK), height=lerp(66,86,speedK);
+  const dist=lerp(47,62,speedK), height=lerp(58,76,speedK);
   const fx=Math.sin(G.camHeading), fz=Math.cos(G.camHeading);
   const tx=r.pos.x-fx*dist, tz=r.pos.z-fz*dist;
   camera.position.x=lerp(camera.position.x,tx,1-Math.exp(-7*dt));
   camera.position.z=lerp(camera.position.z,tz,1-Math.exp(-7*dt));
   camera.position.y=lerp(camera.position.y,height,1-Math.exp(-5*dt));
-  camera.lookAt(r.pos.x+fx*30,0,r.pos.z+fz*30);
+  camera.lookAt(r.pos.x+fx*19,0,r.pos.z+fz*19);
   const wantFov=(camera.aspect<1?56:38)+clamp(Math.abs(r.fwdSpeed)/100,0,1)*7;
   if(Math.abs(camera.fov-wantFov)>0.05){ camera.fov=lerp(camera.fov,wantFov,1-Math.exp(-3*dt)); camera.updateProjectionMatrix(); }
   moon.position.set(r.pos.x+55,95,r.pos.z+35);
