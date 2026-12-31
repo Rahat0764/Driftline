@@ -302,7 +302,7 @@ body.touch-on .driver .speed{font-size:22px}
         <button class="btn red" id="btnJoin">Join Race →</button>
       </div>
       <p class="menu-foot">
-        v11 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v12 · 🎮 Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         ⌨️ <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -1365,6 +1365,10 @@ const Net={
 };
 const ICE={iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'},
   {urls:'turn:0.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},
 ]};
 function roomPeerId(code){ return 'maxvscharles-'+code.toLowerCase(); }
@@ -1387,6 +1391,7 @@ function createRoom(){
   Net.myPeerId=id;
   Net.players=[{peerId:id,name:myDisplayName(),car:G.myCar}];
   Net.peer.on('open',()=>{ showLobby(); toast('🌐 Room created — share the code!'); });
+  Net.peer.on('disconnected',()=>{ try{ Net.peer.reconnect(); }catch(e){} });
   Net.peer.on('connection',conn=>hostAccept(conn));
   Net.peer.on('call',call=>answerCall(call));
   Net.peer.on('error',err=>{
@@ -1396,13 +1401,16 @@ function createRoom(){
   showLobby();
 }
 function joinRoom(code){
-  code=(code||'').trim().toUpperCase();
+  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length<4){ toast('Enter the 6-letter room code'); return; }
   netReset();
   Net.mode='guest'; Net.code=code;
+  Net.players=[{peerId:'me',name:myDisplayName(),car:G.myCar}];
+  showLobby(); toast('🌐 Connecting to room '+code+'…');
   Net.peer=new Peer({debug:0,config:ICE});
-  Net.peer.on('open',myId=>{
-    Net.myPeerId=myId;
+  let tries=0;
+  const tryConnect=()=>{
+    tries++;
     const conn=Net.peer.connect(roomPeerId(code),{reliable:true});
     Net.hostConn=conn;
     let opened=false;
@@ -1413,15 +1421,20 @@ function joinRoom(code){
     });
     conn.on('data',msg=>guestOnData(msg));
     conn.on('close',()=>{
-      if(G.mode==='lobby'||G.mode==='racing'||G.mode==='countdown'){
+      if(opened&&(G.mode==='lobby'||G.mode==='racing'||G.mode==='countdown')){
         toast('🚪 Host left the room'); leaveToMenu();
       }
     });
-    setTimeout(()=>{ if(!opened) toast('⏳ Still connecting… check the code & internet'); },6000);
-  });
+    setTimeout(()=>{
+      if(opened||Net.mode!=='guest') return;
+      if(tries<4){ toast('⏳ Retrying connection ('+tries+'/4)…'); tryConnect(); }
+      else toast('❌ Could not connect — host must keep the room open, check code & internet');
+    },6000);
+  };
+  Net.peer.on('open',myId=>{ Net.myPeerId=myId; tryConnect(); });
   Net.peer.on('call',call=>answerCall(call));
   Net.peer.on('error',err=>{
-    if(err.type==='peer-unavailable') toast('❌ Room not found — check the code');
+    if(err.type==='peer-unavailable'){ if(tries>=4) toast('❌ Room not found — host must keep the room open'); }
     else toast('⚠️ Connection problem: '+err.type);
   });
 }
