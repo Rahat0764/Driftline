@@ -20,6 +20,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #game{position:fixed;inset:0}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
   background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(0,0,0,.62) 100%)}
+#grade{position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:overlay;opacity:.55;
+  background:linear-gradient(180deg,rgba(30,60,110,.55),transparent 45%,rgba(255,150,40,.35))}
 canvas{display:block}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit}
@@ -238,6 +240,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
 </head>
 <body>
 <div id="game"></div>
+<div id="grade"></div>
 <div id="vignette"></div>
 
 <!-- HUD -->
@@ -327,7 +330,7 @@ input,select{background:rgba(5,9,14,.72)!important;border:1px solid rgba(255,255
         <button class="btn red" id="btnJoin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span>Join Race</span></button>
       </div>
       <p class="menu-foot">
-        v19 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
+        v20 · Controller: stick steer · RT gas · LT brake (brake + steer = drift) · B DRS (vibration on)<br>
         <kbd>W A S D</kbd> / arrows drive · <kbd>S</kbd> brake = drift · <kbd>Shift</kbd> DRS · <kbd>R</kbd> reset · <kbd>F</kbd> fullscreen
       </p>
     </div>
@@ -545,10 +548,11 @@ function buildTrack(){
   tex.wrapS=THREE.ClampToEdgeWrapping; tex.wrapT=THREE.RepeatWrapping;
   tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const asphalt=new THREE.Mesh(ribbonGeo(0,N,-HALF_W,HALF_W,0.05),
-    new THREE.MeshBasicMaterial({color:0x747b83, side:THREE.DoubleSide, toneMapped:false}));
-  g.add(asphalt);
+    new THREE.MeshStandardMaterial({map:tex,roughnessMap:tex,roughness:.62,metalness:.08,
+      color:0xb9bfc6,emissive:0x3c4249,emissiveMap:tex,emissiveIntensity:.55,side:THREE.DoubleSide}));
+  asphalt.receiveShadow=true; g.add(asphalt);
   const asphaltCentre=new THREE.Mesh(ribbonGeo(0,N,-HALF_W*0.72,HALF_W*0.72,0.09),
-    new THREE.MeshBasicMaterial({color:0x868d95, side:THREE.DoubleSide, toneMapped:false}));
+    new THREE.MeshBasicMaterial({color:0x868d95,transparent:true,opacity:.35,side:THREE.DoubleSide,toneMapped:false}));
   g.add(asphaltCentre);
   // darker apron under track edges
   const apron=new THREE.Mesh(ribbonGeo(0,N,-HALF_W-1.0,HALF_W+1.0,-0.06),
@@ -636,6 +640,68 @@ function buildTrack(){
     }
   }
 
+  // procedural instanced city around the circuit (night Jeddah)
+  {
+    const wc=document.createElement('canvas'); wc.width=128; wc.height=256;
+    const wx=wc.getContext('2d'); wx.fillStyle='#141a22'; wx.fillRect(0,0,128,256);
+    for(let y=8;y<248;y+=14) for(let x=8;x<120;x+=14){
+      const lit=Math.random()<0.52;
+      wx.fillStyle=lit?(Math.random()<0.7?'rgba(255,190,90,.95)':'rgba(170,220,255,.9)'):'rgba(40,52,66,.9)';
+      wx.fillRect(x,y,8,9);
+    }
+    const wtex=new THREE.CanvasTexture(wc); wtex.colorSpace=THREE.SRGBColorSpace;
+    const bMat=new THREE.MeshStandardMaterial({map:wtex,emissive:0xffffff,emissiveMap:wtex,
+      emissiveIntensity:.55,roughness:.9});
+    const spots=[];
+    for(let i=0;i<N;i+=15) for(const side of [-1,1]){
+      if(Math.random()<0.22) continue;
+      const sm=samples[i], off=side*(24+Math.random()*26);
+      const bx=sm.p.x+sm.n.x*off, bz=sm.p.z+sm.n.z*off;
+      let clear=true;
+      for(let k=0;k<N;k+=25){ const q=samples[k];
+        if(Math.hypot(bx-q.p.x,bz-q.p.z)<19){ clear=false; break; } }
+      if(clear) spots.push({x:bx,z:bz,h:16+Math.random()*46,w:11+Math.random()*13,
+        rot:Math.atan2(sm.t.x,sm.t.z)+(Math.random()-0.5)*0.5});
+    }
+    const buildings=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),bMat,spots.length);
+    const dummy=new THREE.Object3D();
+    spots.forEach((b,i)=>{
+      dummy.position.set(b.x,b.h/2-0.3,b.z);
+      dummy.scale.set(b.w,b.h,b.w*0.85);
+      dummy.rotation.set(0,b.rot,0); dummy.updateMatrix();
+      buildings.setMatrixAt(i,dummy.matrix);
+    });
+    g.add(buildings);
+    // emissive signs (fake bloom via additive glow sprites)
+    const signCols=[0xffb03a,0x2ee6c8,0xff4a3d,0x4ab8ff,0xffd23e];
+    const signGeo=new THREE.PlaneGeometry(2.6,5.2);
+    for(let i=10;i<N;i+=38){
+      const sm=samples[i], side=(i/38|0)%2?1:-1;
+      const col=signCols[(i/38|0)%signCols.length];
+      const sx=sm.p.x+sm.n.x*side*(HALF_W+6.5), sz=sm.p.z+sm.n.z*side*(HALF_W+6.5);
+      const sign=new THREE.Mesh(signGeo,new THREE.MeshBasicMaterial({color:col,toneMapped:false}));
+      sign.position.set(sx,5.4,sz); sign.lookAt(sm.p.x,5.4,sm.p.z); g.add(sign);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,5.4,6),
+        new THREE.MeshStandardMaterial({color:0x39424c,roughness:.6,metalness:.5}));
+      pole.position.set(sx,2.7,sz); g.add(pole);
+    }
+    // chevron boards on corner outsides
+    const chevC=document.createElement('canvas'); chevC.width=128; chevC.height=64;
+    const cx2=chevC.getContext('2d'); cx2.fillStyle='#f5c518'; cx2.fillRect(0,0,128,64);
+    cx2.fillStyle='#111'; cx2.beginPath();
+    cx2.moveTo(28,10); cx2.lineTo(62,32); cx2.lineTo(28,54); cx2.lineTo(42,32); cx2.closePath(); cx2.fill();
+    cx2.beginPath(); cx2.moveTo(66,10); cx2.lineTo(100,32); cx2.lineTo(66,54); cx2.lineTo(80,32); cx2.closePath(); cx2.fill();
+    const chevTex=new THREE.CanvasTexture(chevC);
+    for(let i=0;i<N;i+=22){
+      if(Math.abs(samples[i].curv)<0.006) continue;
+      const sm=samples[i], side=samples[i].curv>0?-1:1;
+      const board=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),
+        new THREE.MeshBasicMaterial({map:chevTex,side:THREE.DoubleSide,toneMapped:false}));
+      board.position.set(sm.p.x+sm.n.x*side*(HALF_W+2.6),1.15,sm.p.z+sm.n.z*side*(HALF_W+2.6));
+      board.lookAt(sm.p.x-sm.t.x*8,1.15,sm.p.z-sm.t.z*8);
+      g.add(board);
+    }
+  }
   // floodlight poles with soft glow pools
   const poleMat=new THREE.MeshStandardMaterial({color:0xb9c0c6,roughness:.5,metalness:.6});
   const headMat=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -657,7 +723,7 @@ function buildTrack(){
     arm.rotation.z=Math.PI/2; arm.rotation.y=Math.atan2(s.n.x*side,s.n.z*side)+Math.PI/2;
     g.add(arm);
     const cone=new THREE.Mesh(new THREE.ConeGeometry(7,15,20,1,true),
-      new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.02,
+      new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.045,
         blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     cone.position.set(hx,7.5,hz); g.add(cone);
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
@@ -688,7 +754,7 @@ function box(w,h,d,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0){
 }
 function buildCar(liv){
   const car=new THREE.Group();
-  const body=new THREE.MeshStandardMaterial({color:liv.body,roughness:.5,metalness:.05});
+  const body=new THREE.MeshPhysicalMaterial({color:liv.body,roughness:.32,metalness:.15,clearcoat:1,clearcoatRoughness:.18});
   const accent=new THREE.MeshStandardMaterial({color:liv.accent,roughness:.4,metalness:.2});
   const accent2=new THREE.MeshStandardMaterial({color:liv.accent2,roughness:.4,metalness:.2});
   const carbon=new THREE.MeshStandardMaterial({color:liv.carbon,roughness:.55,metalness:.35});
@@ -872,6 +938,12 @@ class Racer{
     if(!isLocal) this.group.add(nameSprite(name,'#'+new THREE.Color(base.trail).getHexString()));
     scene.add(this.group);
     this.trail=new Trail(base.trail);
+    // wet-road reflection streak under the car
+    const refl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,7.5),
+      new THREE.MeshBasicMaterial({color:base.trail,transparent:true,opacity:.16,
+        blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    refl.rotation.x=-Math.PI/2; refl.position.set(0,0.14,-2.6);
+    this.group.add(refl);
     this.pos=new THREE.Vector3(); this.vel=new THREE.Vector2(); // x,z
     this.heading=0; this.steerVis=0; this.wheelSpin=0;
     this.sampleI=0; this.lateral=0; this.lap=1; this.progress=0; this.totalProgress=0;
