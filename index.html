@@ -123,7 +123,7 @@ body.in-room #chat.fresh, body.in-room.chat-open #chat { display: flex; }
 body.chat-open #chat-form { display: flex; }
 body.chat-open #chat-log { pointer-events: auto; touch-action: pan-y; }
 
-#rotate { display: none; position: fixed; inset: 0; z-index: 9; background: #000; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#rotate { display:none; position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.45); backdrop-filter:blur(2px); flex-direction:column; align-items:center; justify-content:center; gap:12px; }
 #rotate div { font-size: 48px; }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 @media (max-height: 460px) {
@@ -269,7 +269,7 @@ body.chat-open #chat-log { pointer-events: auto; touch-action: pan-y; }
   <form id="chat-form"><input id="chat-input" maxlength="160" placeholder="Message…" autocomplete="off"><button>Send</button></form>
 </div>
 
-<div id="rotate"><button id="fs-start" style="font-size:20px;font-weight:800;padding:16px 34px;border-radius:16px;border:1px solid #ffffff44;background:#ffffff18;color:#fff">Fullscreen</button></div>
+<div id="rotate"><button id="fs-start" style="font-size:20px;font-weight:800;padding:16px 34px;border-radius:16px;border:1px solid #ffffff44;background:transparent;border:none;color:#fff;text-shadow:0 2px 18px #000">Tap to Fullscreen</button></div>
 <script>document.getElementById('fs-start').addEventListener('click',async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}});</script>
 
 <script>(()=>{var Kp=Object.create;var ic=Object.defineProperty;var jp=Object.getOwnPropertyDescriptor;var Qp=Object.getOwnPropertyNames;var em=Object.getPrototypeOf,tm=Object.prototype.hasOwnProperty;var nm=n=>{throw TypeError(n)};var im=(n,e)=>()=>{try{return e||n((e={exports:{}}).exports,e),e.exports}catch(t){throw e=0,t}},jr=(n,e)=>{for(var t in e)ic(n,t,{get:e[t],enumerable:!0})},sm=(n,e,t,i)=>{if(e&&typeof e=="object"||typeof e=="function")for(let s of Qp(e))!tm.call(n,s)&&s!==t&&ic(n,s,{get:()=>e[s],enumerable:!(i=jp(e,s))||i.enumerable});return n};var qu=(n,e,t)=>(t=n!=null?Kp(em(n)):{},sm(e||!n||!n.__esModule?ic(t,"default",{value:n,enumerable:!0}):t,n));var or=(n,e,t)=>e.has(n)?nm("Cannot add the same private member more than once"):e instanceof WeakSet?e.add(n):e.set(n,t);var ou=im((HM,ru)=>{"use strict";var Q={};Q.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)};Q.localCName=Q.generateIdentifier();Q.splitLines=function(n){return n.trim().split(`
